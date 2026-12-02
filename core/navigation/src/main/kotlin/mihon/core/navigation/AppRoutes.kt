@@ -63,6 +63,9 @@ data object ExtensionFilterRoute : NavKey
 data class MigrateMangaRoute(val sourceId: Long) : NavKey
 
 @Serializable
+data object MigrationSourcePickerRoute : NavKey
+
+@Serializable
 data class MigrateSearchRoute(val mangaId: Long) : NavKey
 
 @Serializable

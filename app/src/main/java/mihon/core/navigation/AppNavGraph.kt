@@ -112,6 +112,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<MigrateMangaRoute> { route ->
         MigrateMangaScreen(route.sourceId)
     }
+    entry<MigrationSourcePickerRoute> {
+        MigrationSourcePickerScreen()
+    }
     entry<MigrateSearchRoute> { route ->
         MigrateSearchScreen(route.mangaId)
     }

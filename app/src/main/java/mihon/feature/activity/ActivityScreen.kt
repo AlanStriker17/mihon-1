@@ -16,8 +16,10 @@ import eu.kanade.presentation.updatedchapters.UpdatedChaptersContent
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.MigrationSourcePickerRoute
 import mihon.core.navigation.MigrateSearchRoute
 import mihon.feature.updatedchapters.UpdatedChaptersViewModel
+import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.i18n.MR
@@ -65,8 +67,19 @@ fun ActivityScreen() {
         )
     }
 
+    val migrationTab = TabContent(
+        titleRes = MR.strings.label_migration,
+    ) { contentPadding: PaddingValues, _ ->
+        MigrationEntryScreen(
+            onNavigateToSourcePicker = {
+                navigator.push(MigrationSourcePickerRoute)
+            },
+        )
+    }
+
     val tabs = buildList {
         add(updatedChaptersTab)
+        add(migrationTab)
         if (errorsState.count > 0) {
             add(
                 TabContent(
