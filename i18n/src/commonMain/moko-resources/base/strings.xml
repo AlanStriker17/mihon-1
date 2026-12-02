@@ -432,6 +432,11 @@
     <string name="pref_show_reading_mode">Show reading mode</string>
     <string name="pref_show_reading_mode_summary">Briefly show current mode when reader is opened</string>
     <string name="pref_high_quality_renderer">Use high quality renderer</string>
+    <string name="pref_image_cache_size">Image cache size</string>
+    <string name="pref_image_cache_size_summary">Controls how much memory is used for recently loaded images. Smaller uses less memory but may reload images more often.</string>
+    <string name="pref_image_cache_size_small">Small</string>
+    <string name="pref_image_cache_size_medium">Medium</string>
+    <string name="pref_image_cache_size_large">Large</string>
     <string name="pref_crop_borders">Crop borders</string>
     <string name="pref_crop_instead_of_zoom">Crop instead of zoom</string>
     <string name="pref_fast_rendering_only">Disable tiles</string>
