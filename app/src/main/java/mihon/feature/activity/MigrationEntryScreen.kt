@@ -50,11 +50,11 @@ import mihon.core.navigation.MigrateMangaRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.roundedfilled.Warning
-import tachiyomi.domain.source.model.Source
+import eu.kanade.tachiyomi.source.Source
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
-import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.components.material.padding
 
 @Inject
 @ViewModelKey
