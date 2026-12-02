@@ -54,6 +54,7 @@ class UpdatedChaptersViewModel(
             )
         }
         .map { updates -> updates.toRows() }
+        .distinctUntilChanged()
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope + subscriberGate, SharingStarted.Eagerly, null)
 
