@@ -33,6 +33,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.CalendarMonth
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.FlipToBack
+import mihon.icons.materialsymbols.rounded.FormatListNumbered
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.SelectAll
 import tachiyomi.i18n.MR
@@ -62,6 +63,7 @@ fun UpdateScreen(
     onUpdateSelected: (UpdatesItem, Boolean, Boolean) -> Unit,
     onOpenChapter: (UpdatesItem) -> Unit,
     onFilterClicked: () -> Unit,
+    onUpdatedChaptersClicked: () -> Unit,
     hasActiveFilters: Boolean,
 ) {
     BackHandler(enabled = state.selectionMode) {
@@ -76,6 +78,7 @@ fun UpdateScreen(
                 onCalendarClicked = { onCalendarClicked() },
                 onUpdateLibrary = { scope.launch { onUpdateLibrary() } },
                 onFilterClicked = { onFilterClicked() },
+                onUpdatedChaptersClicked = { onUpdatedChaptersClicked() },
                 hasFilters = hasActiveFilters,
                 actionModeCounter = state.selected.size,
                 onSelectAll = { onSelectAll(true) },
@@ -157,6 +160,7 @@ private fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
     onUpdateLibrary: () -> Unit,
     onFilterClicked: () -> Unit,
+    onUpdatedChaptersClicked: () -> Unit,
     hasFilters: Boolean,
     // For action mode
     actionModeCounter: Int,
@@ -182,6 +186,11 @@ private fun UpdatesAppBar(
                         title = stringResource(MR.strings.action_view_upcoming),
                         icon = MaterialSymbols.Rounded.CalendarMonth,
                         onClick = onCalendarClicked,
+                    ),
+                    AppBar.Action(
+                        title = stringResource(MR.strings.label_updated_chapters),
+                        icon = MaterialSymbols.Rounded.FormatListNumbered,
+                        onClick = onUpdatedChaptersClicked,
                     ),
                     AppBar.Action(
                         title = stringResource(MR.strings.action_update_library),
