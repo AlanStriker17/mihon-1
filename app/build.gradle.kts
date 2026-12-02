@@ -86,7 +86,7 @@ android {
                 signingConfig = signingConfigs.create("release") {
                     storeFile = file(keystoreFile)
                     storePassword = storePass
-                    keyAlias = keyAlias
+                    this.keyAlias = keyAlias
                     keyPassword = keyPass
                 }
             } else if (project.hasProperty("skipSigning")) {
