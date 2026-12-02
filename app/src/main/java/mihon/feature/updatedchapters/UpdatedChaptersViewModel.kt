@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -43,7 +42,6 @@ class UpdatedChaptersViewModel(
     private val unreadOnly = MutableStateFlow(false)
 
     private val rows = unreadOnly
-        .distinctUntilChanged()
         .flatMapLatest { onlyUnread ->
             getUpdates.subscribe(
                 instant = Clock.System.now().minus(3, DateTimeUnit.MONTH, TimeZone.currentSystemDefault()),
