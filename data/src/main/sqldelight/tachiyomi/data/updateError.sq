@@ -1,3 +1,5 @@
+import kotlin.time.Instant;
+
 CREATE TABLE update_errors(
     id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     manga_id INTEGER NOT NULL,
