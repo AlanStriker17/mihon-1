@@ -1,16 +1,14 @@
 package mihon.feature.activity
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import eu.kanade.presentation.activity.UpdateErrorsScreenContent
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.TabContent
 import eu.kanade.presentation.components.TabbedScreen
@@ -18,20 +16,24 @@ import eu.kanade.presentation.updatedchapters.UpdatedChaptersContent
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.MigrateSearchRoute
 import mihon.feature.updatedchapters.UpdatedChaptersViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.theme.active
 
 @Composable
 fun ActivityScreen() {
     val context = LocalContext.current
     val navigator = LocalNavigator.current
-    val viewModel = metroViewModel<UpdatedChaptersViewModel>()
-    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    val updatedChaptersViewModel = metroViewModel<UpdatedChaptersViewModel>()
+    val updatedChaptersState by updatedChaptersViewModel.state.collectAsStateWithLifecycle()
+
+    val errorsViewModel = metroViewModel<UpdateErrorsViewModel>()
+    val errorsState by errorsViewModel.state.collectAsStateWithLifecycle()
 
     val onClickCover: (UpdatedChaptersViewModel.Row) -> Unit = {
         navigator.push(MangaRoute(it.update.mangaId))
@@ -46,34 +48,45 @@ fun ActivityScreen() {
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter_unread),
                 icon = MaterialSymbols.Rounded.FilterList,
-                iconTint = if (state.unreadOnly) MaterialTheme.colorScheme.active else LocalContentColor.current,
-                onClick = { viewModel.setUnreadOnly(!state.unreadOnly) },
+                iconTint = if (updatedChaptersState.unreadOnly) {
+                    MaterialTheme.colorScheme.active
+                } else {
+                    LocalContentColor.current
+                },
+                onClick = { updatedChaptersViewModel.setUnreadOnly(!updatedChaptersState.unreadOnly) },
             ),
         ),
     ) { contentPadding: PaddingValues, _ ->
         UpdatedChaptersContent(
-            state = state,
+            state = updatedChaptersState,
             contentPadding = contentPadding,
             onClickCover = onClickCover,
             onOpenChapter = onOpenChapter,
         )
     }
 
-    val comingSoonTab = { titleRes: StringResource ->
-        TabContent(titleRes = titleRes) { contentPadding: PaddingValues, _ ->
-            EmptyScreen(
-                stringRes = MR.strings.coming_soon,
-                modifier = Modifier.padding(contentPadding),
+    val tabs = buildList {
+        add(updatedChaptersTab)
+        if (errorsState.count > 0) {
+            add(
+                TabContent(
+                    titleRes = MR.strings.label_update_errors,
+                    title = stringResource(MR.strings.label_update_errors_with_count, errorsState.count),
+                ) { contentPadding: PaddingValues, _ ->
+                    UpdateErrorsScreenContent(
+                        state = errorsState,
+                        contentPadding = contentPadding,
+                        onFilter = errorsViewModel::setFilter,
+                        onClickManga = { navigator.push(MangaRoute(it)) },
+                        onMigrate = { navigator.push(MigrateSearchRoute(it)) },
+                    )
+                },
             )
         }
     }
 
     TabbedScreen(
         titleRes = MR.strings.label_activity,
-        tabs = listOf(
-            updatedChaptersTab,
-            comingSoonTab(MR.strings.label_update_errors),
-            comingSoonTab(MR.strings.label_migration),
-        ),
+        tabs = tabs,
     )
 }
