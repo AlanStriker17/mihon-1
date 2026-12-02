@@ -77,7 +77,11 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
 
-            signingConfig = debug.signingConfig
+            if (project.hasProperty("skipSigning")) {
+                signingConfig = null
+            } else {
+                signingConfig = debug.signingConfig
+            }
 
             isProfileable = true
 

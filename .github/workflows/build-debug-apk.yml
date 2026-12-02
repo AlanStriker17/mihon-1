@@ -38,8 +38,8 @@ jobs:
       - name: Grant execute permission to gradlew
         run: chmod +x ./gradlew
 
-      - name: Build release APK
-        run: ./gradlew :app:assembleRelease
+      - name: Build unsigned release APK
+        run: ./gradlew :app:assembleRelease -PskipSigning=true
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
