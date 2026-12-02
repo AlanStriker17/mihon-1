@@ -24,11 +24,11 @@ import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.updates.interactor.GetUpdates
 import tachiyomi.domain.updates.model.UpdatesWithRelations
-import kotlin.time.Clock
-import kotlin.time.DateTimeUnit
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeZone
-import kotlin.time.minus
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Duration.Companion.seconds
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
 
 @Inject
 @ViewModelKey
