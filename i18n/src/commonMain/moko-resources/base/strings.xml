@@ -28,6 +28,9 @@
     <string name="label_recent_updates">Updates</string>
     <string name="label_upcoming">Upcoming</string>
     <string name="label_updated_chapters">Updated chapters</string>
+    <string name="label_activity">Activity</string>
+    <string name="label_update_errors">Update errors</string>
+    <string name="coming_soon">Coming soon</string>
     <string name="label_recent_manga">History</string>
     <string name="label_sources">Sources</string>
     <string name="label_backup">Backup and restore</string>

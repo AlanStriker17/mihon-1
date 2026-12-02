@@ -63,7 +63,7 @@ fun UpdateScreen(
     onUpdateSelected: (UpdatesItem, Boolean, Boolean) -> Unit,
     onOpenChapter: (UpdatesItem) -> Unit,
     onFilterClicked: () -> Unit,
-    onUpdatedChaptersClicked: () -> Unit,
+    onActivityClicked: () -> Unit,
     hasActiveFilters: Boolean,
 ) {
     BackHandler(enabled = state.selectionMode) {
@@ -78,7 +78,7 @@ fun UpdateScreen(
                 onCalendarClicked = { onCalendarClicked() },
                 onUpdateLibrary = { scope.launch { onUpdateLibrary() } },
                 onFilterClicked = { onFilterClicked() },
-                onUpdatedChaptersClicked = { onUpdatedChaptersClicked() },
+                onActivityClicked = { onActivityClicked() },
                 hasFilters = hasActiveFilters,
                 actionModeCounter = state.selected.size,
                 onSelectAll = { onSelectAll(true) },
@@ -160,7 +160,7 @@ private fun UpdatesAppBar(
     onCalendarClicked: () -> Unit,
     onUpdateLibrary: () -> Unit,
     onFilterClicked: () -> Unit,
-    onUpdatedChaptersClicked: () -> Unit,
+    onActivityClicked: () -> Unit,
     hasFilters: Boolean,
     // For action mode
     actionModeCounter: Int,
@@ -188,9 +188,9 @@ private fun UpdatesAppBar(
                         onClick = onCalendarClicked,
                     ),
                     AppBar.Action(
-                        title = stringResource(MR.strings.label_updated_chapters),
+                        title = stringResource(MR.strings.label_activity),
                         icon = MaterialSymbols.Rounded.FormatListNumbered,
-                        onClick = onUpdatedChaptersClicked,
+                        onClick = onActivityClicked,
                     ),
                     AppBar.Action(
                         title = stringResource(MR.strings.action_update_library),

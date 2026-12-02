@@ -2,6 +2,7 @@ package eu.kanade.presentation.updatedchapters
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -55,30 +56,49 @@ fun UpdatedChaptersScreenContent(
         },
         modifier = modifier,
     ) { contentPadding ->
-        when {
-            state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
+        UpdatedChaptersContent(
+            state = state,
+            contentPadding = contentPadding,
+            onClickCover = onClickCover,
+            onOpenChapter = onOpenChapter,
+        )
+    }
+}
 
-            state.rows.isEmpty() -> EmptyScreen(
-                stringRes = if (state.unreadOnly) {
-                    MR.strings.error_no_match
-                } else {
-                    MR.strings.information_no_recent
-                },
-                modifier = Modifier.padding(contentPadding),
-            )
+@Composable
+fun UpdatedChaptersContent(
+    state: UpdatedChaptersViewModel.State,
+    contentPadding: PaddingValues,
+    onClickCover: (UpdatedChaptersViewModel.Row) -> Unit,
+    onOpenChapter: (UpdatedChaptersViewModel.Row) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    when {
+        state.isLoading -> LoadingScreen(Modifier.padding(contentPadding))
 
-            else -> FastScrollLazyColumn(contentPadding = contentPadding) {
-                items(
-                    items = state.rows,
-                    key = { "updated-${it.update.mangaId}-${it.update.chapterId}" },
-                ) { row ->
-                    UpdatedChapterRow(
-                        row = row,
-                        modifier = Modifier.animateItem(),
-                        onClick = { onClickCover(row) },
-                        onClickChapter = { onOpenChapter(row) },
-                    )
-                }
+        state.rows.isEmpty() -> EmptyScreen(
+            stringRes = if (state.unreadOnly) {
+                MR.strings.error_no_match
+            } else {
+                MR.strings.information_no_recent
+            },
+            modifier = Modifier.padding(contentPadding),
+        )
+
+        else -> FastScrollLazyColumn(
+            modifier = modifier,
+            contentPadding = contentPadding,
+        ) {
+            items(
+                items = state.rows,
+                key = { "updated-${it.update.mangaId}-${it.update.chapterId}" },
+            ) { row ->
+                UpdatedChapterRow(
+                    row = row,
+                    modifier = Modifier.animateItem(),
+                    onClick = { onClickCover(row) },
+                    onClickChapter = { onOpenChapter(row) },
+                )
             }
         }
     }

@@ -45,6 +45,9 @@ data object UpcomingRoute : NavKey
 data object UpdatedChaptersRoute : NavKey
 
 @Serializable
+data object ActivityRoute : NavKey
+
+@Serializable
 data class BrowseSourceRoute(
     val sourceId: Long,
     val listingQuery: String?,
