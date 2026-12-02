@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,9 +37,13 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
+import tachiyomi.domain.source.model.Source
 import tachiyomi.domain.source.service.SourceManager
-import eu.kanade.presentation.browse.components.SourceIcon
-import eu.kanade.presentation.components.AppBar
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.components.material.topSmallPaddingValues
 import eu.kanade.tachiyomi.source.isLocalOrStub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,11 +55,8 @@ import mihon.core.navigation.MigrateMangaRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.roundedfilled.Warning
-import eu.kanade.tachiyomi.source.Source
-import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.active
-import tachiyomi.presentation.core.components.material.padding
+import eu.kanade.presentation.browse.components.SourceIcon
+import eu.kanade.presentation.components.AppBar
 
 @Inject
 @ViewModelKey
@@ -75,6 +77,15 @@ class MigrationEntryViewModel(
     private suspend fun loadSources() {
         val sources = sourceManager.getAll()
             .filterNot { it.isLocalOrStub() }
+            .map {
+                Source(
+                    id = it.id,
+                    lang = it.lang,
+                    name = it.name,
+                    supportsLatest = false,
+                    isStub = false,
+                )
+            }
             .sortedBy { it.name.lowercase() }
         state.update { it.copy(sources = sources) }
     }
@@ -101,8 +112,7 @@ fun MigrationEntryScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(contentPadding)
-                .padding(MaterialTheme.padding.medium),
+                .padding(contentPadding + PaddingValues(MaterialTheme.padding.medium)),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.large),
         ) {
             Column(
@@ -199,7 +209,7 @@ fun MigrationSourcePickerScreen() {
         }
 
         LazyColumn(
-            contentPadding = contentPadding.padding(MaterialTheme.padding.medium),
+            contentPadding = contentPadding + topSmallPaddingValues,
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
             items(state.sources, key = { it.id }) { source ->
