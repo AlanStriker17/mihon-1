@@ -36,6 +36,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
+import tachiyomi.domain.updates.model.UpdateErrorCategory
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.padding
@@ -214,4 +215,15 @@ private val UpdateErrorsViewModel.ErrorFilter.titleRes: StringResource
         UpdateErrorsViewModel.ErrorFilter.SOURCE -> MR.strings.update_errors_filter_source
         UpdateErrorsViewModel.ErrorFilter.NETWORK -> MR.strings.update_errors_filter_network
         UpdateErrorsViewModel.ErrorFilter.OTHER -> MR.strings.update_errors_filter_other
+    }
+
+private val UpdateErrorCategory.titleRes: StringResource
+    get() = when (this) {
+        UpdateErrorCategory.CLOUDFLARE -> MR.strings.update_error_category_cloudflare
+        UpdateErrorCategory.SOURCE_UNAVAILABLE -> MR.strings.update_error_category_source_unavailable
+        UpdateErrorCategory.SOURCE_ERROR -> MR.strings.update_error_category_source_error
+        UpdateErrorCategory.NETWORK -> MR.strings.update_error_category_network
+        UpdateErrorCategory.RATE_LIMIT -> MR.strings.update_error_category_rate_limit
+        UpdateErrorCategory.APP_STORAGE -> MR.strings.update_error_category_app_storage
+        UpdateErrorCategory.OTHER -> MR.strings.update_error_category_other
     }
