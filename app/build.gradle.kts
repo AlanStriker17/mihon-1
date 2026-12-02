@@ -77,7 +77,19 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
 
-            if (project.hasProperty("skipSigning")) {
+            val keystoreFile = project.findProperty("keystore")?.toString()
+            val storePass = project.findProperty("storepass")?.toString()
+            val keyPass = project.findProperty("keypass")?.toString()
+            val keyAlias = project.findProperty("keyalias")?.toString()
+
+            if (keystoreFile != null && storePass != null && keyPass != null && keyAlias != null) {
+                signingConfig = signingConfigs.create("release") {
+                    storeFile = file(keystoreFile)
+                    storePassword = storePass
+                    keyAlias = keyAlias
+                    keyPassword = keyPass
+                }
+            } else if (project.hasProperty("skipSigning")) {
                 signingConfig = null
             } else {
                 signingConfig = debug.signingConfig
