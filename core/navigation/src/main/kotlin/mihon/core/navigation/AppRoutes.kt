@@ -42,9 +42,6 @@ data class GlobalSearchRoute(
 data object UpcomingRoute : NavKey
 
 @Serializable
-data object UpdatedChaptersRoute : NavKey
-
-@Serializable
 data object ActivityRoute : NavKey
 
 @Serializable

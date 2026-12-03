@@ -49,7 +49,6 @@ import mihon.feature.migration.config.MigrationConfigScreen
 import mihon.feature.migration.list.MigrationListScreen
 import mihon.feature.support.SupportUsScreen
 import mihon.feature.upcoming.UpcomingScreen
-import mihon.feature.updatedchapters.UpdatedChaptersScreen
 
 fun EntryProviderScope<NavKey>.appEntries() {
     entry<HomeRoute> {
@@ -89,10 +88,6 @@ fun EntryProviderScope<NavKey>.appEntries() {
 
     entry<UpcomingRoute> {
         UpcomingScreen()
-    }
-
-    entry<UpdatedChaptersRoute> {
-        UpdatedChaptersScreen()
     }
 
     entry<ActivityRoute> {
