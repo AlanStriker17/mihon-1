@@ -38,6 +38,16 @@ class UpdateErrorsRepositoryImpl(
         database.updateErrorQueries.deleteByMangaId(mangaId = mangaId)
     }
 
+    override suspend fun deleteBySourceId(sourceId: Long) {
+        database.updateErrorQueries.deleteBySourceId(sourceId = sourceId)
+    }
+
+    override fun getErrorsBySourceId(sourceId: Long): List<UpdateErrorWithManga> {
+        return database.updateErrorQueries
+            .getErrorsBySourceId(sourceId = sourceId, mapper = ::mapError)
+            .executeAsList()
+    }
+
     override suspend fun insert(
         mangaId: Long,
         sourceId: Long,

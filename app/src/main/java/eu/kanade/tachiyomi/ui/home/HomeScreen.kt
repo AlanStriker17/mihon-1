@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -94,6 +95,8 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
+import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.presentation.core.util.isTabletUi
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
@@ -164,11 +167,9 @@ sealed interface TopLevelRoute : NavKey {
     data object More : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_enter)
-            val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_exit)
             return TabOptions(
                 title = stringResource(MR.strings.label_more),
-                icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
+                icon = rememberVectorPainter(MaterialSymbols.Rounded.MoreVert),
             )
         }
     }
@@ -480,7 +481,7 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
                 else -> null
             }
             Text(
-                text = count.toString(),
+                text = if (count > 99) "99+" else count.toString(),
                 modifier = Modifier.semantics {
                     if (desc != null) contentDescription = desc
                 },

@@ -73,6 +73,7 @@ import tachiyomi.domain.manga.model.applyFilter
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.track.interactor.GetTracksPerManga
 import tachiyomi.domain.track.model.Track
+import tachiyomi.domain.updates.repository.UpdateErrorsRepository
 import tachiyomi.source.local.isLocal
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
@@ -98,6 +99,7 @@ class LibraryViewModel(
     private val downloadManager: DownloadManager,
     private val downloadCache: DownloadCache,
     private val trackerManager: TrackerManager,
+    private val updateErrorsRepository: UpdateErrorsRepository,
 ) : ViewModel() {
 
     private val subscriberGate = SubscriberGate()
@@ -573,6 +575,8 @@ class LibraryViewModel(
                     }
                 }
                 updateManga.awaitAll(toDelete)
+                // Removed manga can no longer produce update errors; drop only their errors.
+                mangas.forEach { updateErrorsRepository.deleteByMangaId(it.id) }
             }
 
             if (deleteChapters) {

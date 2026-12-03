@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,8 +53,29 @@ fun UpdateErrorsScreenContent(
     onFilter: (UpdateErrorsViewModel.ErrorFilter) -> Unit,
     onClickManga: (Long) -> Unit,
     onMigrate: (Long) -> Unit,
+    showClearAllDialog: Boolean = false,
+    onClearAll: () -> Unit = {},
+    onDismissClearAll: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
+    if (showClearAllDialog) {
+        AlertDialog(
+            onDismissRequest = onDismissClearAll,
+            title = { Text(stringResource(MR.strings.update_errors_clear_all_title)) },
+            text = { Text(stringResource(MR.strings.update_errors_clear_all_message)) },
+            confirmButton = {
+                TextButton(onClick = onClearAll) {
+                    Text(stringResource(MR.strings.update_errors_clear_all_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissClearAll) {
+                    Text(stringResource(MR.strings.update_errors_clear_all_cancel))
+                }
+            },
+        )
+    }
+
     Column(modifier = modifier) {
         ErrorFilterRow(
             selected = state.filter,

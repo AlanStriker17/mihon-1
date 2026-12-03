@@ -15,6 +15,10 @@ interface UpdateErrorsRepository {
 
     suspend fun deleteByMangaId(mangaId: Long)
 
+    suspend fun deleteBySourceId(sourceId: Long)
+
+    fun getErrorsBySourceId(sourceId: Long): List<UpdateErrorWithManga>
+
     suspend fun insert(
         mangaId: Long,
         sourceId: Long,

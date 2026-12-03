@@ -17,6 +17,7 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrateSearchRoute
 import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
+import mihon.icons.materialsymbols.rounded.DeleteSweep
 import mihon.icons.materialsymbols.rounded.FilterList
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -29,6 +30,7 @@ fun ActivityScreen() {
 
     val errorsViewModel = metroViewModel<UpdateErrorsViewModel>()
     val errorsState by errorsViewModel.state.collectAsStateWithLifecycle()
+    val showClearAllDialog by errorsViewModel.showClearAllDialog.collectAsStateWithLifecycle()
 
     val tabs = buildList {
         add(
@@ -39,6 +41,17 @@ fun ActivityScreen() {
                 } else {
                     stringResource(MR.strings.label_update_errors)
                 },
+                actions = buildList {
+                    if (errorsState.count > 0) {
+                        add(
+                            AppBar.Action(
+                                title = stringResource(MR.strings.update_errors_clear_all),
+                                icon = MaterialSymbols.Rounded.DeleteSweep,
+                                onClick = errorsViewModel::showClearAllDialog,
+                            ),
+                        )
+                    }
+                },
             ) { contentPadding: PaddingValues, _ ->
                 UpdateErrorsScreenContent(
                     state = errorsState,
@@ -46,6 +59,9 @@ fun ActivityScreen() {
                     onFilter = errorsViewModel::setFilter,
                     onClickManga = { navigator.push(MangaRoute(it)) },
                     onMigrate = { navigator.push(MigrateSearchRoute(it)) },
+                    showClearAllDialog = showClearAllDialog,
+                    onClearAll = errorsViewModel::clearAll,
+                    onDismissClearAll = errorsViewModel::dismissClearAllDialog,
                 )
             },
         )

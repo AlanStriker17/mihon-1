@@ -33,6 +33,11 @@
     <string name="coming_soon">Coming soon</string>
     <string name="update_errors_empty">No update errors</string>
     <string name="update_errors_migrate">Migrate</string>
+    <string name="update_errors_clear_all">Clear all</string>
+    <string name="update_errors_clear_all_title">Clear all update errors?</string>
+    <string name="update_errors_clear_all_message">This will permanently remove all update errors.</string>
+    <string name="update_errors_clear_all_confirm">Clear all</string>
+    <string name="update_errors_clear_all_cancel">Cancel</string>
     <string name="label_dead_sources">Dead sources</string>
     <string name="label_dead_sources_with_count">Dead Sources (%d)</string>
     <string name="dead_sources_empty">No dead sources</string>

@@ -1,10 +1,13 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,14 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -39,9 +36,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.ui.home.TabOptions
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
-import mihon.icons.materialsymbols.MaterialSymbols
-import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
 fun FloatingNavBar(
@@ -52,62 +46,41 @@ fun FloatingNavBar(
     reducedMotion: Boolean,
     badgeProvider: @Composable (TopLevelRoute) -> (@Composable () -> Unit)?,
 ) {
-    // Density for dp-to-px conversion (only for hide distance in graphicsLayer)
     val density = LocalDensity.current
 
-    // Fixed-height container: 56dp capsule + 16dp bottom gap = 72dp reserved space
-    // This container stays in composition - no content jump
-    val hideDistancePx = with(density) { 72.dp.toPx() }
+    // 64dp capsule + 12dp gap above the navigation-bar inset = 76dp reserved while shown.
+    val hideDistancePx = with(density) { 76.dp.roundToPx() }
+    val enterDuration = if (reducedMotion) 0 else 200
+    val exitDuration = if (reducedMotion) 0 else 200
 
-    // Outer fixed container (dp-based, stays in composition)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(72.dp),
+    // AnimatedVisibility fully removes the capsule from composition when hidden, so content
+    // reclaims the reserved space (no empty gap) and returns correctly when shown again.
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(animationSpec = tween(enterDuration, easing = FastOutSlowInEasing)) +
+            slideInVertically(
+                initialOffsetY = { -hideDistancePx },
+                animationSpec = tween(enterDuration, easing = FastOutSlowInEasing),
+            ),
+        exit = fadeOut(animationSpec = tween(exitDuration, easing = LinearOutSlowInEasing)) +
+            slideOutVertically(
+                targetOffsetY = { hideDistancePx },
+                animationSpec = tween(exitDuration, easing = LinearOutSlowInEasing),
+            ),
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        // Inner animated box (fillMaxSize, animated via graphicsLayer)
-        val animatedTranslationY by animateFloatAsState(
-            targetValue = if (visible) 0f else hideDistancePx,
-            animationSpec = if (reducedMotion) {
-                snap()
-            } else {
-                tween(
-                    durationMillis = if (visible) 150 else 200,
-                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
-                )
-            },
-            label = "navBarTranslationY",
-        )
-
-        val animatedAlpha by animateFloatAsState(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = if (reducedMotion) {
-                snap()
-            } else {
-                tween(
-                    durationMillis = if (visible) 150 else 200,
-                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
-                )
-            },
-            label = "navBarAlpha",
-        )
-
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp)
-                .graphicsLayer {
-                    translationY = animatedTranslationY
-                    alpha = animatedAlpha
-                },
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.BottomCenter,
         ) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
-                    .align(Alignment.BottomCenter),
+                    .padding(horizontal = 24.dp)
+                    .height(64.dp),
                 shape = RoundedCornerShape(percent = 50),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 4.dp,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -162,8 +135,8 @@ private fun NavBarItem(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(40.dp)
-                        .padding(horizontal = 8.dp),
+                        .height(48.dp)
+                        .padding(horizontal = 12.dp),
                 ) {
                     Surface(
                         modifier = Modifier.fillMaxSize(),
@@ -178,7 +151,7 @@ private fun NavBarItem(
             // Icon with badge
             Box(
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(28.dp)
                     .wrapContentSize(Alignment.Center),
             ) {
                 Icon(
@@ -205,7 +178,7 @@ private fun NavBarItem(
             // Label
             Text(
                 text = options.title,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelMedium,
                 color = if (isSelected) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else {

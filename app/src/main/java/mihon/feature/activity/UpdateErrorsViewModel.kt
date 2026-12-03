@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.domain.source.service.SourceManager
@@ -37,6 +38,8 @@ class UpdateErrorsViewModel(
     private val subscriberGate = SubscriberGate()
 
     private val filter = MutableStateFlow(ErrorFilter.ALL)
+
+    val showClearAllDialog: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
     private val rows = filter
         .flatMapLatest { repository.subscribeAll(LIMIT) }
@@ -65,6 +68,21 @@ class UpdateErrorsViewModel(
 
     fun setFilter(value: ErrorFilter) {
         filter.update { value }
+    }
+
+    fun showClearAllDialog() {
+        showClearAllDialog.value = true
+    }
+
+    fun dismissClearAllDialog() {
+        showClearAllDialog.value = false
+    }
+
+    fun clearAll() {
+        viewModelScope.launch {
+            repository.clear()
+            showClearAllDialog.value = false
+        }
     }
 
     private suspend fun UpdateErrorWithManga.toRow(): Row {

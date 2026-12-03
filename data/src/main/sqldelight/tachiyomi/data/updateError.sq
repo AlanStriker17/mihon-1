@@ -17,8 +17,27 @@ VALUES (:mangaId, :sourceId, :category, :message, :failedAt);
 deleteByMangaId:
 DELETE FROM update_errors WHERE manga_id = :mangaId;
 
+deleteBySourceId:
+DELETE FROM update_errors WHERE source_id = :sourceId;
+
 clear:
 DELETE FROM update_errors;
+
+getErrorsBySourceId:
+SELECT
+    update_errors.id AS id,
+    update_errors.manga_id AS mangaId,
+    update_errors.source_id AS sourceId,
+    update_errors.category AS category,
+    update_errors.message AS message,
+    update_errors.failed_at AS failedAt,
+    manga.remote_title AS title,
+    manga.remote_cover AS coverUrl,
+    manga.state_cover_last_modified AS coverLastModified
+FROM update_errors
+JOIN manga ON manga.id = update_errors.manga_id
+WHERE update_errors.source_id = :sourceId
+ORDER BY update_errors.failed_at DESC;
 
 getRecent:
 SELECT
