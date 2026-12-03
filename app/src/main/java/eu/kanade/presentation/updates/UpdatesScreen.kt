@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.util.fastAll
@@ -69,6 +70,8 @@ fun UpdateScreen(
     BackHandler(enabled = state.selectionMode) {
         onSelectAll(false)
     }
+
+    var expandedGroups by rememberSaveable { mutableStateOf(arrayOf<String>()) }
 
     val scope = rememberCoroutineScope()
 
@@ -134,13 +137,22 @@ fun UpdateScreen(
                             )
                         }
                     } else {
+                        val uiModels = remember(state.items, state.groupByManga) { state.getUiModel() }
                         FastScrollLazyColumn(
                             contentPadding = contentPadding,
                         ) {
                             updatesLastUpdatedItem(lastUpdated)
 
                             updatesUiItems(
-                                uiModels = state.getUiModel(),
+                                uiModels = uiModels,
+                                expandedGroups = expandedGroups.toSet(),
+                                onToggleGroup = { id ->
+                                    expandedGroups = if (id in expandedGroups) {
+                                        expandedGroups.filterNot { it == id }.toTypedArray()
+                                    } else {
+                                        expandedGroups + id
+                                    }
+                                },
                                 selectionMode = state.selectionMode,
                                 onUpdateSelected = onUpdateSelected,
                                 onClickCover = onClickCover,
@@ -259,4 +271,8 @@ private fun UpdatesBottomBar(
 sealed interface UpdatesUiModel {
     data class Header(val date: LocalDate) : UpdatesUiModel
     data class Item(val item: UpdatesItem) : UpdatesUiModel
+    data class Group(val chapters: List<UpdatesItem>, val id: String) : UpdatesUiModel {
+        val latest: UpdatesItem get() = chapters.first()
+        val additionalCount: Int get() = chapters.size - 1
+    }
 }
