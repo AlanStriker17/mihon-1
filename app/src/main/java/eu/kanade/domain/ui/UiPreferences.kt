@@ -49,6 +49,10 @@ class UiPreferences(
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
 
+    val floatingNavBarHeight: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_height", 85)
+
+    val floatingNavBarMaxWidth: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_max_width", 640)
+
     companion object {
         fun dateFormat(format: String, locale: Locale): DateTimeFormatter = when (format) {
             "" -> DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(locale)

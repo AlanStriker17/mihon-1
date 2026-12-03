@@ -118,6 +118,20 @@ data object SettingsAppearanceScreen : SearchableSettings {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = listOf(
+                Preference.PreferenceItem.SliderPreference(
+                    preference = uiPreferences.floatingNavBarHeight,
+                    valueRange = 64..100 step 1,
+                    title = stringResource(MR.strings.pref_floating_nav_bar_height),
+                    subtitle = stringResource(MR.strings.pref_floating_nav_bar_size_summary),
+                    valueText = { "${it}dp" },
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = uiPreferences.floatingNavBarMaxWidth,
+                    valueRange = 320..720 step 8,
+                    title = stringResource(MR.strings.pref_floating_nav_bar_width),
+                    subtitle = stringResource(MR.strings.pref_floating_nav_bar_size_summary),
+                    valueText = { "${it}dp" },
+                ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),
                     onClick = { navigator.push(AppLanguageRoute) },

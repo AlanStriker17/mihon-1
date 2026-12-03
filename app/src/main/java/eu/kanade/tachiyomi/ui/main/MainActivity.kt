@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -285,6 +287,9 @@ class MainActivity : BaseActivity() {
                 }
 
                 val scaffoldInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)
+                // Only consume horizontal navigation bar insets for the Scaffold.
+                // Status bar is handled by AppStateBanners (topBar) which applies its own windowInsetsPadding.
+                // Navigation bar bottom inset is handled by FloatingNavBar's scrim and capsule gap.
                 Scaffold(
                     topBar = {
                         AppStateBanners(
@@ -296,8 +301,15 @@ class MainActivity : BaseActivity() {
                     },
                     contentWindowInsets = scaffoldInsets,
                 ) { contentPadding ->
-                    // Consume insets already used by app state banners
-                    Box {
+                    Box(
+                        modifier = Modifier
+                            .padding(contentPadding)
+                            .consumeWindowInsets(contentPadding)
+                            // Apply safeDrawingPadding ONLY to the NavigatorDisplay content
+                            // This avoids display cutout (punch-hole) for titles/tabs/text
+                            // Does NOT apply to bottomBar (FloatingNavBar) which has its own gap
+                            .safeDrawingPadding(),
+                    ) {
                         val slideDistance = rememberSlideDistance()
                         NavigatorDisplay(
                             navigator = navigator,
@@ -315,9 +327,6 @@ class MainActivity : BaseActivity() {
                             entryProvider = entryProvider {
                                 appEntries()
                             },
-                            modifier = Modifier
-                                .padding(contentPadding)
-                                .consumeWindowInsets(contentPadding),
                         )
 
                         // Draw navigation bar scrim when needed

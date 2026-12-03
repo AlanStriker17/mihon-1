@@ -9,6 +9,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eu.kanade.tachiyomi.ui.home.TabOptions
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 
@@ -51,11 +53,13 @@ fun FloatingNavBar(
     visible: Boolean,
     reducedMotion: Boolean,
     badgeProvider: @Composable (TopLevelRoute) -> (@Composable () -> Unit)?,
+    capsuleHeightDp: Int = 85,
+    capsuleMaxWidthDp: Int = 640,
 ) {
     val density = LocalDensity.current
 
-    // 85dp capsule + 12dp gap above the navigation-bar inset = 97dp reserved while shown.
-    val hideDistancePx = with(density) { 97.dp.toPx() }
+    // Capsule height + 12dp gap above the navigation-bar inset = reserved space while shown
+    val hideDistancePx = with(density) { (capsuleHeightDp + 12).dp.toPx() }
 
     // Fixed-height container stays in composition so Scaffold content height never changes
     // during auto-hide; only translationY/alpha animate via graphicsLayer (no per-frame
@@ -63,7 +67,7 @@ fun FloatingNavBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(97.dp)
+            .height((capsuleHeightDp + 12).dp)
             .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
         val animatedTranslationY by animateFloatAsState(
@@ -90,44 +94,53 @@ fun FloatingNavBar(
             },
             label = "navBarAlpha",
         )
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationY = animatedTranslationY
-                    alpha = animatedAlpha
-                },
-            contentAlignment = Alignment.BottomCenter,
-        ) {
-            Surface(
+        // BoxWithConstraints provides constraints.maxWidth in pixels; convert to Dp
+        BoxWithConstraints {
+            val availableWidthPx = constraints.maxWidth
+            val availableWidth = with(density) { availableWidthPx.toDp() }
+            val minCapsuleWidth = 280.dp
+            val effectiveMaxWidth = minOf(
+                capsuleMaxWidthDp.dp,
+                (availableWidth - 48.dp).coerceAtLeast(minCapsuleWidth),
+            )
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 640.dp)
-                    .padding(horizontal = 24.dp)
-                    .height(85.dp),
-                shape = RoundedCornerShape(percent = 50),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                tonalElevation = 0.dp,
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        translationY = animatedTranslationY
+                        alpha = animatedAlpha
+                    },
+                contentAlignment = Alignment.BottomCenter,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
+                Surface(
+                    modifier = Modifier
+                        .widthIn(min = minCapsuleWidth, max = effectiveMaxWidth)
+                        .padding(horizontal = 24.dp)
+                        .height(capsuleHeightDp.dp),
+                    shape = RoundedCornerShape(percent = 50),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                    tonalElevation = 0.dp,
                 ) {
-                    tabs.forEach { tab ->
-                        val isSelected = tab == selectedTab
-                        val options = tab.options(isSelected)
-                        val badge = badgeProvider(tab)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        tabs.forEach { tab ->
+                            val isSelected = tab == selectedTab
+                            val options = tab.options(isSelected)
+                            val badge = badgeProvider(tab)
 
-                        NavBarItem(
-                            modifier = Modifier.weight(1f),
-                            tab = tab,
-                            isSelected = isSelected,
-                            options = options,
-                            badge = badge,
-                            onClick = { onTabClick(tab) },
-                        )
+                            NavBarItem(
+                                modifier = Modifier.weight(1f),
+                                tab = tab,
+                                isSelected = isSelected,
+                                options = options,
+                                badge = badge,
+                                onClick = { onTabClick(tab) },
+                            )
+                        }
                     }
                 }
             }
@@ -158,7 +171,7 @@ private fun NavBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // Active pill indicator (behind icon + label)
+            // Active pill indicator (behind icon + label) - Option B: primaryContainer@24%
             if (isSelected) {
                 Box(
                     modifier = Modifier
@@ -169,9 +182,9 @@ private fun NavBarItem(
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f),
                     ) {
-                        // Empty - just the colored pill background
+                        // Empty - subtle translucent pill background
                     }
                 }
             }

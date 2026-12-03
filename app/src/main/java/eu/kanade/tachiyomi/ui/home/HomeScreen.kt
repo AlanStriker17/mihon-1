@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Badge
@@ -203,8 +204,16 @@ fun HomeScreen() {
     // Floating nav bar visibility state
     var navBarVisible by remember { mutableStateOf(true) }
 
-    // Scroll threshold in pixels (8dp converted via LocalDensity)
-    val scrollThresholdPx = with(LocalDensity.current) { 8.dp.toPx() }
+    // Scroll threshold in pixels (16dp converted via LocalDensity)
+    val scrollThresholdPx = with(LocalDensity.current) { 16.dp.toPx() }
+
+    // Nav bar size preferences
+    val capsuleHeightDp by graph.uiPreferences.floatingNavBarHeight
+        .changes()
+        .collectAsState(initial = 85)
+    val capsuleMaxWidthDp by graph.uiPreferences.floatingNavBarMaxWidth
+        .changes()
+        .collectAsState(initial = 640)
 
     // Nested scroll connection for auto-hide
     val navScrollConnection = remember(scrollThresholdPx) {
@@ -327,6 +336,8 @@ fun HomeScreen() {
                 visible = navBarVisible,
                 reducedMotion = reducedMotion,
                 badgeProvider = { tab -> tabBadge(tab) },
+                capsuleHeightDp = capsuleHeightDp,
+                capsuleMaxWidthDp = capsuleMaxWidthDp,
             )
         },
         contentWindowInsets = scaffoldInsets,

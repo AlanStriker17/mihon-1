@@ -14,6 +14,8 @@ class HomeNavScrollConnection(
     private var accumulatedScroll = 0f
     private var lastDirection = 0 // -1 = up, 1 = down
     private var actionTriggered = false
+    private var lastActionTime = 0L
+    private val debounceMs = 200L
 
     override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
         // Only handle user input scroll (touch, drag)
@@ -24,17 +26,6 @@ class HomeNavScrollConnection(
             }
         }
         return Offset.Zero // Don't consume scroll
-    }
-
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-        // Also check post-scroll for any remaining
-        if (source == NestedScrollSource.UserInput) {
-            val deltaY = available.y
-            if (deltaY != 0f) {
-                processScroll(deltaY)
-            }
-        }
-        return Offset.Zero
     }
 
     private fun processScroll(deltaY: Float) {
@@ -51,19 +42,23 @@ class HomeNavScrollConnection(
         accumulatedScroll += abs(deltaY)
         lastDirection = direction
 
-        // Trigger action only after minimum scroll and not already triggered
-        if (accumulatedScroll >= scrollThresholdPx && !actionTriggered) {
+        // Trigger action only after minimum scroll, debounce, and not already triggered
+        val now = System.currentTimeMillis()
+        if (accumulatedScroll >= scrollThresholdPx &&
+            !actionTriggered &&
+            (now - lastActionTime) >= debounceMs
+        ) {
             if (direction == 1) {
                 onHide() // Scrolling down -> hide nav
             } else {
                 onShow() // Scrolling up -> show nav
             }
             actionTriggered = true
+            lastActionTime = now
         }
     }
 
     override suspend fun onPreFling(available: androidx.compose.ui.unit.Velocity): androidx.compose.ui.unit.Velocity {
-        // Fling handling removed for stability
         return androidx.compose.ui.unit.Velocity.Zero
     }
 
