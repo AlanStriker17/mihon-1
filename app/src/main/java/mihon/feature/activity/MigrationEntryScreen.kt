@@ -37,15 +37,8 @@ import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.binding
 import dev.zacsweers.metrox.viewmodel.ViewModelKey
 import dev.zacsweers.metrox.viewmodel.metroViewModel
-import tachiyomi.domain.source.model.Source
-import tachiyomi.domain.source.service.SourceManager
-import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.theme.active
-import tachiyomi.presentation.core.theme.header
-import tachiyomi.presentation.core.components.material.padding
-import tachiyomi.presentation.core.components.material.topSmallPaddingValues
-import tachiyomi.presentation.core.util.plus
+import eu.kanade.presentation.browse.components.SourceIcon
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.source.isLocalOrStub
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,8 +50,15 @@ import mihon.core.navigation.MigrateMangaRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowForward
 import mihon.icons.materialsymbols.roundedfilled.Warning
-import eu.kanade.presentation.browse.components.SourceIcon
-import eu.kanade.presentation.components.AppBar
+import tachiyomi.domain.source.model.Source
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.padding
+import tachiyomi.presentation.core.components.material.topSmallPaddingValues
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.theme.active
+import tachiyomi.presentation.core.theme.header
+import tachiyomi.presentation.core.util.plus
 
 @Inject
 @ViewModelKey
@@ -121,7 +121,8 @@ fun MigrationEntryScreen(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
             ) {
                 Text(
-                    text = "Source migration helps you move manga from one source to another while preserving your reading progress, categories, trackers, notes, and custom covers.",
+                    text = "Source migration helps you move manga from one source to another while " +
+                        "preserving your reading progress, categories, trackers, notes, and custom covers.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -147,14 +148,16 @@ fun MigrationEntryScreen(
                                 modifier = Modifier.size(24.dp),
                             )
                             Text(
-                                text = "⚠️ Downloads from the old source will be permanently removed and must be re-downloaded from the new source.",
+                                text = "⚠️ Downloads from the old source will be permanently removed and " +
+                                    "must be re-downloaded from the new source.",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onErrorContainer,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
                         Text(
-                            text = "Migration transfers: reading progress, bookmarks, categories, tracker data, notes, and custom covers. It does NOT transfer downloaded chapter files.",
+                            text = "Migration transfers: reading progress, bookmarks, categories, tracker " +
+                                "data, notes, and custom covers. It does NOT transfer downloaded chapter files.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f),
                         )
@@ -179,7 +182,9 @@ fun MigrationEntryScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Medium,
                     )
-                    androidx.compose.foundation.layout.Spacer(modifier = Modifier.padding(start = MaterialTheme.padding.small))
+                    androidx.compose.foundation.layout.Spacer(
+                        modifier = Modifier.padding(start = MaterialTheme.padding.small),
+                    )
                     Icon(
                         imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                         contentDescription = null,

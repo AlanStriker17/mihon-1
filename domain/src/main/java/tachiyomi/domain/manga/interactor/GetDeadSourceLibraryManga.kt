@@ -23,7 +23,7 @@ class GetDeadSourceLibraryManga(
                         mangaList.filter { manga ->
                             val source = sourceManager.get(manga.manga.source)
                             source == null || source is StubSource
-                        }
+                        },
                     )
                 }
             }
