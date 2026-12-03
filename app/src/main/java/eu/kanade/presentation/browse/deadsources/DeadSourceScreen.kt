@@ -1,4 +1,4 @@
-package mihon.feature.activity
+package eu.kanade.presentation.browse.deadsources
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -25,13 +25,14 @@ import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.relativeTimeSpanString
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrateSearchRoute
-import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
+import mihon.feature.activity.DeadSourceViewModel
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 
 @Composable
 fun DeadSourceScreen(

@@ -35,7 +35,6 @@ import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
-import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 import tachiyomi.domain.updates.model.UpdateErrorCategory
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -44,6 +43,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.LoadingScreen
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import tachiyomi.domain.manga.model.MangaCover as MangaCoverModel
 
 @Composable
 fun UpdateErrorsScreenContent(

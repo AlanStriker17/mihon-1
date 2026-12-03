@@ -14,9 +14,7 @@ import eu.kanade.presentation.components.TabbedScreen
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
-import mihon.core.navigation.MigrationSourcePickerRoute
 import mihon.core.navigation.MigrateSearchRoute
-import mihon.feature.activity.DeadSourceViewModel
 import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -32,52 +30,25 @@ fun ActivityScreen() {
     val errorsViewModel = metroViewModel<UpdateErrorsViewModel>()
     val errorsState by errorsViewModel.state.collectAsStateWithLifecycle()
 
-    val deadSourceViewModel = metroViewModel<DeadSourceViewModel>()
-    val deadSourceState by deadSourceViewModel.state.collectAsStateWithLifecycle()
-
-    val migrationTab = TabContent(
-        titleRes = MR.strings.label_migration,
-    ) { contentPadding: PaddingValues, _ ->
-        MigrationEntryScreen(
-            onNavigateToSourcePicker = {
-                navigator.push(MigrationSourcePickerRoute)
+    val tabs = buildList {
+        add(
+            TabContent(
+                titleRes = MR.strings.label_update_errors,
+                title = if (errorsState.count > 0) {
+                    stringResource(MR.strings.label_update_errors_with_count, errorsState.count)
+                } else {
+                    stringResource(MR.strings.label_update_errors)
+                },
+            ) { contentPadding: PaddingValues, _ ->
+                UpdateErrorsScreenContent(
+                    state = errorsState,
+                    contentPadding = contentPadding,
+                    onFilter = errorsViewModel::setFilter,
+                    onClickManga = { navigator.push(MangaRoute(it)) },
+                    onMigrate = { navigator.push(MigrateSearchRoute(it)) },
+                )
             },
         )
-    }
-
-    val deadSourcesTab = TabContent(
-        titleRes = MR.strings.label_dead_sources,
-        title = stringResource(MR.strings.label_dead_sources_with_count, deadSourceState.rows.size),
-    ) { contentPadding: PaddingValues, _ ->
-        DeadSourceScreen(
-            state = deadSourceState,
-            contentPadding = contentPadding,
-            onClickManga = { navigator.push(MangaRoute(it)) },
-            onMigrate = { navigator.push(MigrateSearchRoute(it)) },
-        )
-    }
-
-    val tabs = buildList {
-        add(migrationTab)
-        if (deadSourceState.rows.isNotEmpty()) {
-            add(deadSourcesTab)
-        }
-        if (errorsState.count > 0) {
-            add(
-                TabContent(
-                    titleRes = MR.strings.label_update_errors,
-                    title = stringResource(MR.strings.label_update_errors_with_count, errorsState.count),
-                ) { contentPadding: PaddingValues, _ ->
-                    UpdateErrorsScreenContent(
-                        state = errorsState,
-                        contentPadding = contentPadding,
-                        onFilter = errorsViewModel::setFilter,
-                        onClickManga = { navigator.push(MangaRoute(it)) },
-                        onMigrate = { navigator.push(MigrateSearchRoute(it)) },
-                    )
-                },
-            )
-        }
     }
 
     TabbedScreen(
