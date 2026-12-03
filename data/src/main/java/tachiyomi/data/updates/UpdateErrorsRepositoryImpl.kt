@@ -34,6 +34,10 @@ class UpdateErrorsRepositoryImpl(
         database.updateErrorQueries.clear()
     }
 
+    override suspend fun deleteByMangaId(mangaId: Long) {
+        database.updateErrorQueries.deleteByMangaId(mangaId = mangaId)
+    }
+
     override suspend fun insert(
         mangaId: Long,
         sourceId: Long,
