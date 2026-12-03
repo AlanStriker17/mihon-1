@@ -1,12 +1,6 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +29,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -43,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.ui.home.TabOptions
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 
@@ -51,51 +45,30 @@ fun FloatingNavBar(
     tabs: List<TopLevelRoute>,
     selectedTab: androidx.navigation3.runtime.NavKey,
     onTabClick: (TopLevelRoute) -> Unit,
-    visible: Boolean,
-    reducedMotion: Boolean,
     badgeProvider: @Composable (TopLevelRoute) -> (@Composable () -> Unit)?,
-    capsuleHeightDp: Int = 85,
+    capsuleHeightDp: Int = 60,
     capsuleMaxWidthDp: Int = 640,
+    position: UiPreferences.FloatingNavBarPosition = UiPreferences.FloatingNavBarPosition.ABOVE,
+    bottomGapDp: Int = 12,
+    showLabels: Boolean = false,
 ) {
     val density = LocalDensity.current
 
-    // Capsule height + 12dp gap above the navigation-bar inset = reserved space while shown
-    val hideDistancePx = with(density) { (capsuleHeightDp + 12).dp.toPx() }
+    // Reserved bottom space:
+    // - ABOVE: capsule height + 12dp fixed gap above the navigation-bar inset
+    // - BOTTOM: capsule height + configurable bottom gap (gap sits below capsule, above screen edge)
+    val reservedSpaceDp = when (position) {
+        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 12
+        UiPreferences.FloatingNavBarPosition.BOTTOM -> capsuleHeightDp + bottomGapDp
+    }
 
-    // Fixed-height container stays in composition so Scaffold content height never changes
-    // during auto-hide; only translationY/alpha animate via graphicsLayer (no per-frame
-    // recomposition, no list/inset rebuild, no full-screen relayout on scroll).
+    // Container reserves space at bottom; content scrolls behind it (no background)
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height((capsuleHeightDp + 12).dp)
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
-            .background(MaterialTheme.colorScheme.surface),
+            .height(reservedSpaceDp.dp)
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
-        val animatedTranslationY by animateFloatAsState(
-            targetValue = if (visible) 0f else hideDistancePx,
-            animationSpec = if (reducedMotion) {
-                snap()
-            } else {
-                tween(
-                    durationMillis = if (visible) 150 else 200,
-                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
-                )
-            },
-            label = "navBarTranslationY",
-        )
-        val animatedAlpha by animateFloatAsState(
-            targetValue = if (visible) 1f else 0f,
-            animationSpec = if (reducedMotion) {
-                snap()
-            } else {
-                tween(
-                    durationMillis = if (visible) 150 else 200,
-                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
-                )
-            },
-            label = "navBarAlpha",
-        )
         // BoxWithConstraints provides constraints.maxWidth in pixels; convert to Dp
         BoxWithConstraints {
             val availableWidthPx = constraints.maxWidth
@@ -106,12 +79,7 @@ fun FloatingNavBar(
                 (availableWidth - 48.dp).coerceAtLeast(minCapsuleWidth),
             )
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
-                        translationY = animatedTranslationY
-                        alpha = animatedAlpha
-                    },
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.BottomCenter,
             ) {
                 Surface(
@@ -141,6 +109,7 @@ fun FloatingNavBar(
                                 options = options,
                                 badge = badge,
                                 onClick = { onTabClick(tab) },
+                                showLabels = showLabels,
                             )
                         }
                     }
@@ -158,6 +127,7 @@ private fun NavBarItem(
     options: TabOptions,
     badge: (@Composable () -> Unit)?,
     onClick: () -> Unit,
+    showLabels: Boolean = false,
 ) {
     Box(
         modifier = modifier
@@ -173,7 +143,7 @@ private fun NavBarItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            // Active pill indicator (behind icon + label) - Option B: primaryContainer@24%
+            // Active pill indicator - solid primary fill
             if (isSelected) {
                 Box(
                     modifier = Modifier
@@ -184,9 +154,9 @@ private fun NavBarItem(
                     Surface(
                         modifier = Modifier.fillMaxSize(),
                         shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.24f),
+                        color = MaterialTheme.colorScheme.primary,
                     ) {
-                        // Empty - subtle translucent pill background
+                        // Empty - solid accent pill background
                     }
                 }
             }
@@ -201,7 +171,7 @@ private fun NavBarItem(
                     painter = options.icon,
                     contentDescription = options.title,
                     tint = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
+                        MaterialTheme.colorScheme.onPrimary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     },
@@ -218,18 +188,20 @@ private fun NavBarItem(
                 }
             }
 
-            // Label
-            Text(
-                text = options.title,
-                style = MaterialTheme.typography.labelMedium,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimaryContainer
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // Label (conditionally shown)
+            if (showLabels) {
+                Text(
+                    text = options.title,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }

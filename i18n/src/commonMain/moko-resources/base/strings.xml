@@ -283,6 +283,14 @@
     <string name="pref_floating_nav_bar_height">Navigation bar height</string>
     <string name="pref_floating_nav_bar_width">Navigation bar maximum width</string>
     <string name="pref_floating_nav_bar_size_summary">Adjust the height and maximum width of the floating navigation bar</string>
+    <string name="pref_floating_nav_bar_position">Navigation bar position</string>
+    <string name="pref_floating_nav_bar_position_summary">Choose whether the floating bar sits above the system navigation bar or flush at the bottom</string>
+    <string name="pref_floating_nav_bar_position_above">Above navigation bar</string>
+    <string name="pref_floating_nav_bar_position_bottom">Bottom / flush with navigation bar</string>
+    <string name="pref_floating_nav_bar_bottom_gap">Bottom gap</string>
+    <string name="pref_floating_nav_bar_bottom_gap_summary">Gap between the floating bar and the bottom edge when positioned at bottom</string>
+    <string name="pref_floating_nav_bar_show_labels">Show labels</string>
+    <string name="pref_floating_nav_bar_show_labels_summary">Show text labels under the navigation icons</string>
     <!-- "Follow" as in "adhere to", "align with" (the system default) -->
     <string name="follow_system">Follow system</string>
     <!-- "Follow" as in "adhere to", "align with" (the language default) -->

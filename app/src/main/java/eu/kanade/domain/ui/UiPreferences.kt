@@ -49,7 +49,24 @@ class UiPreferences(
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
 
-    val floatingNavBarHeight: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_height", 85)
+    enum class FloatingNavBarPosition {
+        ABOVE,
+        BOTTOM,
+    }
+
+    val floatingNavBarPosition: Preference<FloatingNavBarPosition> = preferenceStore.getEnum(
+        "pref_floating_nav_bar_position",
+        FloatingNavBarPosition.ABOVE,
+    )
+
+    val floatingNavBarBottomGap: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_bottom_gap", 12)
+
+    val floatingNavBarShowLabels: Preference<Boolean> = preferenceStore.getBoolean(
+        "pref_floating_nav_bar_show_labels",
+        false,
+    )
+
+    val floatingNavBarHeight: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_height", 60)
 
     val floatingNavBarMaxWidth: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_max_width", 640)
 

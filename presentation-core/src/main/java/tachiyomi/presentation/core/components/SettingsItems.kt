@@ -198,6 +198,7 @@ fun BaseSliderItem(
     titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
     subtitleStyle: TextStyle = MaterialTheme.typography.bodySmall,
     pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    enabled: Boolean = true,
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -214,12 +215,22 @@ fun BaseSliderItem(
                 Text(
                     text = title,
                     style = titleStyle,
+                    color = if (enabled) {
+                        MaterialTheme.colorScheme.onSurface
+                    } else {
+                        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                    },
                 )
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
                         style = subtitleStyle,
                         modifier = Modifier.secondaryItemAlpha(),
+                        color = if (enabled) {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                        },
                     )
                 }
             }
@@ -232,12 +243,13 @@ fun BaseSliderItem(
         Slider(
             value = value,
             onValueChange = f@{
-                if (it == value) return@f
+                if (!enabled || it == value) return@f
                 onChange(it)
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             },
             valueRange = valueRange,
             steps = steps,
+            enabled = enabled,
         )
     }
 }

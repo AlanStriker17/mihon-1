@@ -114,13 +114,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
         val formattedDateNow = remember(dateFormat) {
             UiPreferences.dateFormat(dateFormat, locale.platformLocale).format(now)
         }
+        val floatingNavBarPosition by uiPreferences.floatingNavBarPosition.collectAsState()
 
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_display),
             preferenceItems = listOf(
                 Preference.PreferenceItem.SliderPreference(
                     preference = uiPreferences.floatingNavBarHeight,
-                    valueRange = 64..100 step 1,
+                    valueRange = 48..100 step 1,
                     title = stringResource(MR.strings.pref_floating_nav_bar_height),
                     subtitle = stringResource(MR.strings.pref_floating_nav_bar_size_summary),
                     valueText = { "${it}dp" },
@@ -131,6 +132,30 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_floating_nav_bar_width),
                     subtitle = stringResource(MR.strings.pref_floating_nav_bar_size_summary),
                     valueText = { "${it}dp" },
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.floatingNavBarPosition,
+                    entries = mapOf(
+                        UiPreferences.FloatingNavBarPosition.ABOVE to
+                            stringResource(MR.strings.pref_floating_nav_bar_position_above),
+                        UiPreferences.FloatingNavBarPosition.BOTTOM to
+                            stringResource(MR.strings.pref_floating_nav_bar_position_bottom),
+                    ),
+                    title = stringResource(MR.strings.pref_floating_nav_bar_position),
+                    subtitle = stringResource(MR.strings.pref_floating_nav_bar_position_summary),
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = uiPreferences.floatingNavBarBottomGap,
+                    valueRange = 0..24 step 1,
+                    title = stringResource(MR.strings.pref_floating_nav_bar_bottom_gap),
+                    subtitle = stringResource(MR.strings.pref_floating_nav_bar_bottom_gap_summary),
+                    valueText = { "${it}dp" },
+                    enabled = floatingNavBarPosition == UiPreferences.FloatingNavBarPosition.BOTTOM,
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.floatingNavBarShowLabels,
+                    title = stringResource(MR.strings.pref_floating_nav_bar_show_labels),
+                    subtitle = stringResource(MR.strings.pref_floating_nav_bar_show_labels_summary),
                 ),
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.pref_app_language),

@@ -3,11 +3,6 @@ package eu.kanade.tachiyomi.ui.home
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
@@ -19,9 +14,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -55,9 +50,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -72,9 +64,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.FloatingNavBar
-import eu.kanade.presentation.components.HomeNavScrollConnection
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -197,30 +189,26 @@ fun HomeScreen() {
     // Selection mode state (from ShowBottomNavEvent)
     var selectionModeActive by remember { mutableStateOf(false) }
 
-    // Reduced motion - observe animatorDurationScale changes
-    val reducedMotion = rememberReducedMotion(context)
-
-    // Floating nav bar visibility state
-    var navBarVisible by remember { mutableStateOf(true) }
-
-    // Scroll threshold in pixels (16dp converted via LocalDensity)
-    val scrollThresholdPx = with(LocalDensity.current) { 16.dp.toPx() }
-
     // Nav bar size preferences
     val capsuleHeightDp by graph.uiPreferences.floatingNavBarHeight
         .changes()
-        .collectAsState(initial = 85)
+        .collectAsState(initial = 60)
     val capsuleMaxWidthDp by graph.uiPreferences.floatingNavBarMaxWidth
         .changes()
         .collectAsState(initial = 640)
+    val capsulePosition by graph.uiPreferences.floatingNavBarPosition
+        .changes()
+        .collectAsState(initial = UiPreferences.FloatingNavBarPosition.ABOVE)
+    val capsuleBottomGapDp by graph.uiPreferences.floatingNavBarBottomGap
+        .changes()
+        .collectAsState(initial = 12)
+    val capsuleShowLabels by graph.uiPreferences.floatingNavBarShowLabels
+        .changes()
+        .collectAsState(initial = false)
 
-    // Nested scroll connection for auto-hide
-    val navScrollConnection = remember(scrollThresholdPx) {
-        HomeNavScrollConnection(
-            onHide = { if (!selectionModeActive) navBarVisible = false },
-            onShow = { if (!selectionModeActive) navBarVisible = true },
-            scrollThresholdPx = scrollThresholdPx,
-        )
+    val reservedSpaceDp = when (capsulePosition) {
+        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 12
+        UiPreferences.FloatingNavBarPosition.BOTTOM -> capsuleHeightDp + capsuleBottomGapDp
     }
 
     // Tablet/Expanded: Keep EXISTING NavigationSuiteScaffold + NavigationRail
@@ -299,15 +287,7 @@ fun HomeScreen() {
         return
     }
 
-    // Compact Phone: Scaffold with fixed-height bottomBar + animated capsule
-    ResultEffect<ShowBottomNavEvent> { event ->
-        selectionModeActive = !event.visible
-        if (event.visible) {
-            navBarVisible = true // Always restore on selection end
-        }
-    }
-
-    val scaffoldInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)
+    val scaffoldInsets = WindowInsets.navigationBars
 
     Scaffold(
         topBar = {
@@ -332,19 +312,19 @@ fun HomeScreen() {
                         )
                     }
                 },
-                visible = navBarVisible,
-                reducedMotion = reducedMotion,
                 badgeProvider = { tab -> tabBadge(tab) },
                 capsuleHeightDp = capsuleHeightDp,
                 capsuleMaxWidthDp = capsuleMaxWidthDp,
+                position = capsulePosition,
+                bottomGapDp = capsuleBottomGapDp,
+                showLabels = capsuleShowLabels,
             )
         },
-        contentWindowInsets = scaffoldInsets,
+        contentWindowInsets = WindowInsets(0),
     ) { contentPadding ->
         Box(
-            modifier = Modifier
-                .padding(contentPadding)
-                .nestedScroll(navScrollConnection),
+            modifier = Modifier.padding(bottom = reservedSpaceDp.dp)
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
         ) {
             val tabStateHolder = rememberSaveableStateHolder()
             NavigatorDisplay(
@@ -518,27 +498,3 @@ private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Browse,
     TopLevelRoute.More,
 )
-
-@Composable
-private fun rememberReducedMotion(context: android.content.Context): Boolean {
-    // Initialize from current setting
-    val reducedMotion = remember { mutableStateOf(context.animatorDurationScale == 0f) }
-
-    // Observe changes via ContentObserver
-    DisposableEffect(context) {
-        val observer = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                reducedMotion.value = context.animatorDurationScale == 0f
-            }
-        }
-        context.contentResolver.registerContentObserver(
-            Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
-            false,
-            observer,
-        )
-        onDispose {
-            context.contentResolver.unregisterContentObserver(observer)
-        }
-    }
-    return reducedMotion.value
-}
