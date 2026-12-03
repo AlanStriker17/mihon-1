@@ -85,7 +85,6 @@ import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import eu.kanade.tachiyomi.util.system.animatorDurationScale
-import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
@@ -368,18 +367,6 @@ fun HomeScreen() {
                     entry<TopLevelRoute.More> { MoreTab() }
                 },
             )
-
-            // Navigation bar scrim when needed (PRESERVED EXACTLY from MainActivity)
-            if (remember { context.isNavigationBarNeedsScrim() }) {
-                Spacer(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .fillMaxWidth()
-                        .windowInsetsBottomHeight(WindowInsets.navigationBars)
-                        .alpha(0.8f)
-                        .background(MaterialTheme.colorScheme.surfaceContainer),
-                )
-            }
         }
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +69,8 @@ fun FloatingNavBar(
         modifier = Modifier
             .fillMaxWidth()
             .height((capsuleHeightDp + 12).dp)
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+            .background(MaterialTheme.colorScheme.surface),
     ) {
         val animatedTranslationY by animateFloatAsState(
             targetValue = if (visible) 0f else hideDistancePx,

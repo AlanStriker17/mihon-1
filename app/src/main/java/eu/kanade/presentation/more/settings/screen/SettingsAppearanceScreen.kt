@@ -127,7 +127,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
                 Preference.PreferenceItem.SliderPreference(
                     preference = uiPreferences.floatingNavBarMaxWidth,
-                    valueRange = 320..720 step 8,
+                    valueRange = 320..1440 step 8,
                     title = stringResource(MR.strings.pref_floating_nav_bar_width),
                     subtitle = stringResource(MR.strings.pref_floating_nav_bar_size_summary),
                     valueText = { "${it}dp" },
