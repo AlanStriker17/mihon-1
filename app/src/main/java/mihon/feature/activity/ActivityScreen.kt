@@ -59,6 +59,7 @@ fun ActivityScreen() {
                     onFilter = errorsViewModel::setFilter,
                     onClickManga = { navigator.push(MangaRoute(it)) },
                     onMigrate = { navigator.push(MigrateSearchRoute(it)) },
+                    onClearManga = errorsViewModel::clearMangaErrors,
                     showClearAllDialog = showClearAllDialog,
                     onClearAll = errorsViewModel::clearAll,
                     onDismissClearAll = errorsViewModel::dismissClearAllDialog,

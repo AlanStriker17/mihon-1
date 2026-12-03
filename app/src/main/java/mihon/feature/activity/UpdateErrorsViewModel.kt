@@ -85,6 +85,12 @@ class UpdateErrorsViewModel(
         }
     }
 
+    fun clearMangaErrors(mangaId: Long) {
+        viewModelScope.launch {
+            repository.deleteByMangaId(mangaId)
+        }
+    }
+
     private suspend fun UpdateErrorWithManga.toRow(): Row {
         return Row(
             error = this,

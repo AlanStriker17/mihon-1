@@ -33,6 +33,7 @@
     <string name="coming_soon">Coming soon</string>
     <string name="update_errors_empty">No update errors</string>
     <string name="update_errors_migrate">Migrate</string>
+    <string name="update_errors_clear_manga">Clear update errors</string>
     <string name="update_errors_clear_all">Clear all</string>
     <string name="update_errors_clear_all_title">Clear all update errors?</string>
     <string name="update_errors_clear_all_message">This will permanently remove all update errors.</string>

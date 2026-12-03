@@ -53,6 +53,7 @@ fun UpdateErrorsScreenContent(
     onFilter: (UpdateErrorsViewModel.ErrorFilter) -> Unit,
     onClickManga: (Long) -> Unit,
     onMigrate: (Long) -> Unit,
+    onClearManga: (Long) -> Unit = {},
     showClearAllDialog: Boolean = false,
     onClearAll: () -> Unit = {},
     onDismissClearAll: () -> Unit = {},
@@ -103,6 +104,7 @@ fun UpdateErrorsScreenContent(
                         modifier = Modifier.animateItem(),
                         onClickManga = onClickManga,
                         onMigrate = onMigrate,
+                        onClearManga = onClearManga,
                     )
                 }
             }
@@ -136,6 +138,7 @@ private fun ErrorRow(
     row: UpdateErrorsViewModel.Row,
     onClickManga: (Long) -> Unit,
     onMigrate: (Long) -> Unit,
+    onClearManga: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val error = row.error
@@ -212,6 +215,12 @@ private fun ErrorRow(
                 onClick = { onMigrate(error.mangaId) },
             ) {
                 Text(text = stringResource(MR.strings.update_errors_migrate))
+            }
+
+            TextButton(
+                onClick = { onClearManga(error.mangaId) },
+            ) {
+                Text(text = stringResource(MR.strings.update_errors_clear_manga))
             }
         }
 

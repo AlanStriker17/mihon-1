@@ -1,23 +1,27 @@
 package eu.kanade.presentation.components
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
@@ -26,8 +30,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -48,39 +54,61 @@ fun FloatingNavBar(
 ) {
     val density = LocalDensity.current
 
-    // 64dp capsule + 12dp gap above the navigation-bar inset = 76dp reserved while shown.
-    val hideDistancePx = with(density) { 76.dp.roundToPx() }
-    val enterDuration = if (reducedMotion) 0 else 200
-    val exitDuration = if (reducedMotion) 0 else 200
+    // 85dp capsule + 12dp gap above the navigation-bar inset = 97dp reserved while shown.
+    val hideDistancePx = with(density) { 97.dp.toPx() }
 
-    // AnimatedVisibility fully removes the capsule from composition when hidden, so content
-    // reclaims the reserved space (no empty gap) and returns correctly when shown again.
-    AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn(animationSpec = tween(enterDuration, easing = FastOutSlowInEasing)) +
-            slideInVertically(
-                initialOffsetY = { -hideDistancePx },
-                animationSpec = tween(enterDuration, easing = FastOutSlowInEasing),
-            ),
-        exit = fadeOut(animationSpec = tween(exitDuration, easing = LinearOutSlowInEasing)) +
-            slideOutVertically(
-                targetOffsetY = { hideDistancePx },
-                animationSpec = tween(exitDuration, easing = LinearOutSlowInEasing),
-            ),
-        modifier = Modifier.fillMaxWidth(),
+    // Fixed-height container stays in composition so Scaffold content height never changes
+    // during auto-hide; only translationY/alpha animate via graphicsLayer (no per-frame
+    // recomposition, no list/inset rebuild, no full-screen relayout on scroll).
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(97.dp)
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
     ) {
+        val animatedTranslationY by animateFloatAsState(
+            targetValue = if (visible) 0f else hideDistancePx,
+            animationSpec = if (reducedMotion) {
+                snap()
+            } else {
+                tween(
+                    durationMillis = if (visible) 150 else 200,
+                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
+                )
+            },
+            label = "navBarTranslationY",
+        )
+        val animatedAlpha by animateFloatAsState(
+            targetValue = if (visible) 1f else 0f,
+            animationSpec = if (reducedMotion) {
+                snap()
+            } else {
+                tween(
+                    durationMillis = if (visible) 150 else 200,
+                    easing = if (visible) FastOutSlowInEasing else LinearOutSlowInEasing,
+                )
+            },
+            label = "navBarAlpha",
+        )
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    translationY = animatedTranslationY
+                    alpha = animatedAlpha
+                },
             contentAlignment = Alignment.BottomCenter,
         ) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .widthIn(max = 640.dp)
                     .padding(horizontal = 24.dp)
-                    .height(64.dp),
+                    .height(85.dp),
                 shape = RoundedCornerShape(percent = 50),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 4.dp,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.88f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                tonalElevation = 0.dp,
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
