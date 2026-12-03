@@ -33,6 +33,14 @@
     <string name="coming_soon">Coming soon</string>
     <string name="update_errors_empty">No update errors</string>
     <string name="update_errors_migrate">Migrate</string>
+    <string name="label_dead_sources">Dead sources</string>
+    <string name="label_dead_sources_with_count">Dead Sources (%d)</string>
+    <string name="dead_sources_empty">No dead sources</string>
+    <string name="dead_sources_source_unknown">Unknown source</string>
+    <string name="dead_sources_source_with_id">Unknown source • ID %d</string>
+    <string name="dead_sources_status">Source unavailable</string>
+    <string name="dead_sources_action_open">Open</string>
+    <string name="dead_sources_action_migrate">Migrate</string>
     <string name="update_error_category_cloudflare">Cloudflare / anti-bot</string>
     <string name="update_error_category_source_unavailable">Source unavailable</string>
     <string name="update_error_category_source_error">Source error</string>

@@ -16,6 +16,7 @@ import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationSourcePickerRoute
 import mihon.core.navigation.MigrateSearchRoute
+import mihon.feature.activity.DeadSourceViewModel
 import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
@@ -31,6 +32,9 @@ fun ActivityScreen() {
     val errorsViewModel = metroViewModel<UpdateErrorsViewModel>()
     val errorsState by errorsViewModel.state.collectAsStateWithLifecycle()
 
+    val deadSourceViewModel = metroViewModel<DeadSourceViewModel>()
+    val deadSourceState by deadSourceViewModel.state.collectAsStateWithLifecycle()
+
     val migrationTab = TabContent(
         titleRes = MR.strings.label_migration,
     ) { contentPadding: PaddingValues, _ ->
@@ -41,8 +45,23 @@ fun ActivityScreen() {
         )
     }
 
+    val deadSourcesTab = TabContent(
+        titleRes = MR.strings.label_dead_sources,
+        title = stringResource(MR.strings.label_dead_sources_with_count, deadSourceState.rows.size),
+    ) { contentPadding: PaddingValues, _ ->
+        DeadSourceScreen(
+            state = deadSourceState,
+            contentPadding = contentPadding,
+            onClickManga = { navigator.push(MangaRoute(it)) },
+            onMigrate = { navigator.push(MigrateSearchRoute(it)) },
+        )
+    }
+
     val tabs = buildList {
         add(migrationTab)
+        if (deadSourceState.rows.isNotEmpty()) {
+            add(deadSourcesTab)
+        }
         if (errorsState.count > 0) {
             add(
                 TabContent(
