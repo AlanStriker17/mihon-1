@@ -10,7 +10,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -28,7 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Painter
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -156,34 +159,34 @@ fun HomeScreen() {
     val autoHideBottomBar by uiPreferences.autoHideBottomBar.collectAsState()
     val showLabels by uiPreferences.floatingNavBarShowLabels.collectAsState()
 
-    var isBottomNavScrolledVisible by remember { mutableStateOf(true) }
-    var isSelectionModeActive by remember { mutableStateOf(false) }
+    val isBottomNavScrolledVisibleState = remember { mutableStateOf(true) }
+    val isSelectionModeActiveState = remember { mutableStateOf(false) }
 
-    val isBottomNavVisible = !isSelectionModeActive && (if (autoHideBottomBar) isBottomNavScrolledVisible else true)
+    val isBottomNavVisible = !isSelectionModeActiveState.value && (if (autoHideBottomBar) isBottomNavScrolledVisibleState.value else true)
 
     val bottomBarNestedScrollConnection = remember(autoHideBottomBar) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (!autoHideBottomBar || isSelectionModeActive) return Offset.Zero
-                if (available.y < -15f && isBottomNavScrolledVisible) {
-                    isBottomNavScrolledVisible = false
-                } else if (available.y > 15f && !isBottomNavScrolledVisible) {
-                    isBottomNavScrolledVisible = true
+                if (!autoHideBottomBar || isSelectionModeActiveState.value) return Offset.Zero
+                if (available.y < -15f && isBottomNavScrolledVisibleState.value) {
+                    isBottomNavScrolledVisibleState.value = false
+                } else if (available.y > 15f && !isBottomNavScrolledVisibleState.value) {
+                    isBottomNavScrolledVisibleState.value = true
                 }
                 return Offset.Zero
             }
         }
     }
 
-    val dockBottomPadding = if (!tabletUi && !isSelectionModeActive) 84.dp else 0.dp
+    val dockBottomPadding = if (!tabletUi && !isSelectionModeActiveState.value) 84.dp else 0.dp
 
     ResultEffect<ShowBottomNavEvent> {
         if (tabletUi || it.visible) {
-            isBottomNavScrolledVisible = true
+            isBottomNavScrolledVisibleState.value = true
         } else {
-            isBottomNavScrolledVisible = false
+            isBottomNavScrolledVisibleState.value = false
         }
-        isSelectionModeActive = !it.visible
+        isSelectionModeActiveState.value = !it.visible
     }
 
     Box(
@@ -194,7 +197,6 @@ fun HomeScreen() {
         if (tabletUi) {
             Column(
                 modifier = Modifier.fillMaxHeight(),
-                verticalAlignment = Alignment.CenterVertically,
             ) {
                 TABS.forEachIndexed { index, tab ->
                     NavigationRailItem(tab, index, tabNavigator, showLabels)
