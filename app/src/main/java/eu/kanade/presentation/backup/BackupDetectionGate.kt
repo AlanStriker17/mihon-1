@@ -46,14 +46,27 @@ fun BackupDetectionGate(onboardingPref: Preference<Boolean>) {
                 context.logcat(LogPriority.ERROR, e)
             }
             val folderUri = uri.toString()
+            val previousFolder = backupPreferences.grantedBackupFolder.get()
             backupPreferences.grantedBackupFolder.set(folderUri)
-            viewModel.rescan(folderUri)
+            // Same URI re-granted (e.g. after permission loss) does not change the
+            // pref, so the reactive effect below will not re-run; scan explicitly.
+            if (folderUri == previousFolder) {
+                viewModel.scan(folderUri, firstRun = !hasRun)
+            }
         }
     }
 
     LaunchedEffect(onboardingComplete, grantedFolder, hasRun) {
         if (onboardingComplete && grantedFolder.isNotBlank() && !hasRun) {
             viewModel.scan(grantedFolder, firstRun = true)
+        }
+    }
+
+    // First install: no folder granted yet, so the startup grant step is this prompt.
+    // Once the user picks a folder the effect above scans it in the same session.
+    LaunchedEffect(onboardingComplete, grantedFolder, hasRun) {
+        if (onboardingComplete && grantedFolder.isBlank() && !hasRun) {
+            pickFolder.launchOrToast(context, null)
         }
     }
 
