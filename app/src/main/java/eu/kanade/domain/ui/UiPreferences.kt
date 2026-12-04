@@ -49,6 +49,10 @@ class UiPreferences(
 
     val imagesInDescription: Preference<Boolean> = preferenceStore.getBoolean("pref_render_images_description", true)
 
+    val autoHideBottomBar: Preference<Boolean> = preferenceStore.getBoolean("pref_auto_hide_bottom_bar", true)
+
+    // Floating nav bar position is no longer applied — the dock is fixed at the bottom (ShinKu behavior).
+    // The keys are preserved so existing user values are not lost, but they are not read.
     enum class FloatingNavBarPosition {
         ABOVE,
         BOTTOM,
@@ -56,14 +60,14 @@ class UiPreferences(
 
     val floatingNavBarPosition: Preference<FloatingNavBarPosition> = preferenceStore.getEnum(
         "pref_floating_nav_bar_position",
-        FloatingNavBarPosition.ABOVE,
+        FloatingNavBarPosition.BOTTOM,
     )
 
     val floatingNavBarBottomGap: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_bottom_gap", 12)
 
     val floatingNavBarShowLabels: Preference<Boolean> = preferenceStore.getBoolean(
         "pref_floating_nav_bar_show_labels",
-        false,
+        true,
     )
 
     val floatingNavBarHeight: Preference<Int> = preferenceStore.getInt("pref_floating_nav_bar_height", 60)
