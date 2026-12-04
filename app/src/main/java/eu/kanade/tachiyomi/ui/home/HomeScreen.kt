@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Badge
@@ -310,7 +309,7 @@ fun HomeScreen() {
         navBarVisible = event.visible
     }
 
-    val scaffoldInsets = WindowInsets.statusBars
+    val scaffoldInsets = WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
