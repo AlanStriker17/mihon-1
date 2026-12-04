@@ -58,7 +58,7 @@ fun FloatingNavBar(
     // - ABOVE: capsule height + 12dp fixed gap above the navigation-bar inset
     // - BOTTOM: capsule height + configurable bottom gap (gap sits below capsule, above screen edge)
     val reservedSpaceDp = when (position) {
-        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 12
+        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 4
         UiPreferences.FloatingNavBarPosition.BOTTOM -> capsuleHeightDp + bottomGapDp
     }
 

@@ -226,7 +226,7 @@ fun HomeScreen() {
         .collectAsState(initial = false)
 
     val reservedSpaceDp = when (capsulePosition) {
-        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 12
+        UiPreferences.FloatingNavBarPosition.ABOVE -> capsuleHeightDp + 4
         UiPreferences.FloatingNavBarPosition.BOTTOM -> capsuleHeightDp + capsuleBottomGapDp
     }
 
