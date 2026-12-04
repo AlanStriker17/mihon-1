@@ -142,6 +142,9 @@ data object OpenSourceLicensesRoute : NavKey
 data class RestoreBackupRoute(val uri: String) : NavKey
 
 @Serializable
+data object BackupRestoreListRoute : NavKey
+
+@Serializable
 data object SettingsSearchRoute : NavKey
 
 @Serializable

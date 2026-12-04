@@ -121,6 +121,7 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
+import eu.kanade.presentation.backup.BackupDetectionGate
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.SupportUsRoute
 import mihon.core.navigation.TrackInfoDialogRoute
@@ -357,6 +358,7 @@ class MainActivity : BaseActivity() {
                 if (!isBenchmarkBuildType) {
                     if (isLaunch) CheckForUpdates()
                     ShowOnboarding()
+                    ShowBackupDetection()
                     ShowDonationCampaign()
                 }
             }
@@ -459,6 +461,11 @@ class MainActivity : BaseActivity() {
                 logcat(LogPriority.ERROR, e)
             }
         }
+    }
+
+    @Composable
+    private fun ShowBackupDetection() {
+        BackupDetectionGate(onboardingPref = preferences.shownOnboardingFlow)
     }
 
     @Composable

@@ -57,6 +57,7 @@ import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
 import mihon.core.navigation.CreateBackupRoute
+import mihon.core.navigation.BackupRestoreListRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.icons.materialsymbols.MaterialSymbols
@@ -180,6 +181,31 @@ data object SettingsDataScreen : SearchableSettings {
         val scope = rememberCoroutineScope()
 
         val lastAutoBackup by backupPreferences.lastAutoBackupTimestamp.collectAsState()
+        val grantedBackupFolder by backupPreferences.grantedBackupFolder.collectAsState()
+        val lastScanTimestamp by backupPreferences.lastScanTimestamp.collectAsState()
+
+        val pickBackupFolder = rememberLauncherForActivityResult(
+            ActivityResultContracts.OpenDocumentTree(),
+        ) { uri ->
+            if (uri != null) {
+                try {
+                    context.contentResolver.takePersistableUriPermission(
+                        uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+                    )
+                } catch (e: SecurityException) {
+                    logcat(LogPriority.ERROR, e)
+                }
+                backupPreferences.grantedBackupFolder.set(uri.toString())
+            }
+        }
+
+        val noLocationSet = stringResource(MR.strings.no_location_set)
+        val backupFolderText = remember(grantedBackupFolder, noLocationSet) {
+            grantedBackupFolder.takeIf { it.isNotBlank() }?.let { uri ->
+                UniFile.fromUri(context, uri.toUri())?.displayablePath ?: uri
+            } ?: noLocationSet
+        }
 
         val chooseBackup = rememberLauncherForActivityResult(
             ActivityResultContracts.OpenDocument(),
@@ -268,6 +294,22 @@ data object SettingsDataScreen : SearchableSettings {
                 Preference.PreferenceItem.InfoPreference(
                     stringResource(MR.strings.backup_info) + "\n\n" +
                         stringResource(MR.strings.last_auto_backup_info, relativeTimeSpanString(lastAutoBackup)),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.backup_restore_list_title),
+                    onClick = { navigator.push(BackupRestoreListRoute) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.backup_change_folder),
+                    subtitle = backupFolderText,
+                    onClick = { pickBackupFolder.launchOrToast(context, null) },
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.backup_rescan),
+                    onClick = { navigator.push(BackupRestoreListRoute) },
+                ),
+                Preference.PreferenceItem.InfoPreference(
+                    stringResource(MR.strings.backup_last_scan_info, relativeTimeSpanString(lastScanTimestamp)),
                 ),
             ),
         )

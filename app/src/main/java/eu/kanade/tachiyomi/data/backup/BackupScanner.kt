@@ -33,7 +33,7 @@ class BackupScanner(
         val invalid = mutableListOf<DetectedBackup>()
         var scanned = 0
 
-        fun walk(directory: UniFile) {
+        suspend fun walk(directory: UniFile) {
             currentCoroutineContext().ensureActive()
             val children = directory.listFiles() ?: return
             for (child in children) {
