@@ -66,8 +66,7 @@ fun FloatingNavBar(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(reservedSpaceDp.dp)
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
+            .height(reservedSpaceDp.dp),
     ) {
         // BoxWithConstraints provides constraints.maxWidth in pixels; convert to Dp
         BoxWithConstraints {

@@ -306,11 +306,11 @@ class MainActivity : BaseActivity() {
                         modifier = Modifier
                             .padding(contentPadding)
                             .consumeWindowInsets(contentPadding)
-                            .background(MaterialTheme.colorScheme.background)
                             // Apply safeDrawingPadding ONLY to the NavigatorDisplay content
                             // This avoids display cutout (punch-hole) for titles/tabs/text
                             // Does NOT apply to bottomBar (FloatingNavBar) which has its own gap
-                            .safeDrawingPadding(),
+                            .safeDrawingPadding()
+                            .background(MaterialTheme.colorScheme.background),
                     ) {
                         val slideDistance = rememberSlideDistance()
                         NavigatorDisplay(
