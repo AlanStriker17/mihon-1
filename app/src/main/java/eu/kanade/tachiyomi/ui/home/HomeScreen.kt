@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -75,6 +76,7 @@ import androidx.navigation3.runtime.result.ResultEffect
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.FloatingNavBar
+import eu.kanade.presentation.components.HomeNavScrollConnection
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -197,6 +199,15 @@ fun HomeScreen() {
     // Floating nav bar visibility (auto-hide, e.g. during selection mode)
     var navBarVisible by remember { mutableStateOf(true) }
 
+    val density = LocalDensity.current
+    val navScrollConnection = remember {
+        HomeNavScrollConnection(
+            onHide = { navBarVisible = false },
+            onShow = { navBarVisible = true },
+            scrollThresholdPx = with(density) { 8.dp.toPx() },
+        )
+    }
+
     // Nav bar size preferences
     val capsuleHeightDp by graph.uiPreferences.floatingNavBarHeight
         .changes()
@@ -303,12 +314,14 @@ fun HomeScreen() {
 
     Scaffold(
         topBar = {
-            AppStateBanners(
-                downloadedOnlyMode = downloadOnly,
-                incognitoMode = incognito,
-                indexing = indexing,
-                modifier = Modifier.windowInsetsPadding(scaffoldInsets),
-            )
+            Surface(color = MaterialTheme.colorScheme.background) {
+                AppStateBanners(
+                    downloadedOnlyMode = downloadOnly,
+                    incognitoMode = incognito,
+                    indexing = indexing,
+                    modifier = Modifier.windowInsetsPadding(scaffoldInsets),
+                )
+            }
         },
         bottomBar = {
             val reducedMotion = context.animatorDurationScale == 0f
@@ -342,7 +355,9 @@ fun HomeScreen() {
         contentWindowInsets = WindowInsets(0),
     ) { contentPadding ->
         Box(
-            modifier = Modifier.padding(bottom = reservedSpaceDp.dp)
+            modifier = Modifier
+                .nestedScroll(navScrollConnection)
+                .padding(bottom = reservedSpaceDp.dp)
                 .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
         ) {
             val tabStateHolder = rememberSaveableStateHolder()
