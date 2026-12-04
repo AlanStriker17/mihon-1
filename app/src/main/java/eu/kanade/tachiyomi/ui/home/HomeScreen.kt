@@ -31,6 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter as rememberVectorPainter
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -38,7 +41,6 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -69,6 +71,7 @@ import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.util.LocalHomeBottomInset
 import tachiyomi.presentation.core.util.collectAsState
 import eu.kanade.tachiyomi.R
+import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
 import eu.kanade.tachiyomi.ui.history.HistoryTab
@@ -98,9 +101,10 @@ sealed interface TopLevelRoute : NavKey {
     data object Library : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_library)
             return TabOptions(
                 title = stringResource(MR.strings.label_library),
-                icon = painterResource(R.drawable.animated_library),
+                icon = rememberVectorPainter(image, true),
             )
         }
     }
@@ -109,9 +113,10 @@ sealed interface TopLevelRoute : NavKey {
     data object Updates : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_updates)
             return TabOptions(
                 title = stringResource(MR.strings.label_recent_updates),
-                icon = painterResource(R.drawable.animated_updates),
+                icon = rememberVectorPainter(image, true),
             )
         }
     }
@@ -120,9 +125,10 @@ sealed interface TopLevelRoute : NavKey {
     data object History : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
             return TabOptions(
                 title = stringResource(MR.strings.label_recent_manga),
-                icon = painterResource(R.drawable.animated_history),
+                icon = rememberVectorPainter(image, true),
             )
         }
     }
@@ -133,7 +139,11 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             return TabOptions(
                 title = stringResource(MR.strings.browse),
-                icon = painterResource(if (isSelected) R.drawable.animated_browse_enter else R.drawable.animated_browse_exit),
+                icon = rememberAnimatedVectorPainter(
+                    enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_enter),
+                    exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_exit),
+                    atEnd = isSelected,
+                ),
             )
         }
     }
@@ -144,7 +154,11 @@ sealed interface TopLevelRoute : NavKey {
         override fun options(isSelected: Boolean): TabOptions {
             return TabOptions(
                 title = stringResource(MR.strings.label_more),
-                icon = painterResource(if (isSelected) R.drawable.animated_more_enter else R.drawable.animated_more_exit),
+                icon = rememberAnimatedVectorPainter(
+                    enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_enter),
+                    exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_exit),
+                    atEnd = isSelected,
+                ),
             )
         }
     }
