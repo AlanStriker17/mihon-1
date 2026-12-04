@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -370,16 +372,18 @@ private fun RowScope.HomeNavigationBarItem(
     ) {
         Box(
             modifier = Modifier
-                .size(width = 48.dp, height = 30.dp)
+                .height(48.dp)
                 .background(
-                    if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else Color.Transparent,
-                    androidx.compose.foundation.shape.CircleShape,
-                ),
+                    if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    RoundedCornerShape(28.dp),
+                )
+                .padding(horizontal = 12.dp),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 painter = options.icon,
                 contentDescription = options.title,
+                modifier = Modifier.size(28.dp),
             )
         }
         if (showLabels || selected) {
