@@ -1,15 +1,37 @@
 package eu.kanade.presentation.more.settings.screen
 
 import android.app.Activity
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
@@ -61,6 +83,9 @@ data object SettingsAppearanceScreen : SearchableSettings {
         val appThemePref = uiPreferences.appTheme
         val appTheme by appThemePref.collectAsState()
 
+        val seedColorPref = uiPreferences.themeSeedColor
+        val seedColor by seedColorPref.collectAsState()
+
         val amoledPref = uiPreferences.themeDarkAmoled
         val amoled by amoledPref.collectAsState()
 
@@ -84,6 +109,14 @@ data object SettingsAppearanceScreen : SearchableSettings {
                             amoled = amoled,
                             onItemClick = { appThemePref.set(it) },
                         )
+
+                        if (appTheme == AppTheme.SEED) {
+                            ThemeSeedColorWidget(
+                                value = seedColor,
+                                onColorChanged = { seedColorPref.set(it) },
+                                onRecreate = { (context as? Activity)?.let { ActivityCompat.recreate(it) } },
+                            )
+                        }
                     }
                 },
                 Preference.PreferenceItem.SwitchPreference(
@@ -169,6 +202,66 @@ data object SettingsAppearanceScreen : SearchableSettings {
                 ),
             ),
         )
+    }
+}
+
+@Composable
+private fun ThemeSeedColorWidget(
+    value: Int,
+    onColorChanged: (Int) -> Unit,
+    onRecreate: () -> Unit,
+) {
+    val colors = listOf(
+        0xFF0058CA.toInt() to "Blue",
+        0xFFE85D04.toInt() to "Orange",
+        0xFF2E7D32.toInt() to "Green",
+        0xFF6A1B9A.toInt() to "Purple",
+        0xFFC2185B.toInt() to "Rose",
+        0xFF006994.toInt() to "Ocean",
+        0xFFB71C1C.toInt() to "Red",
+        0xFF9C27B0.toInt() to "Amethyst",
+    )
+
+    Column {
+        Text(
+            text = stringResource(MR.strings.pref_theme_seed_color),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(bottom = 8.dp),
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            colors.forEach { (color, name) ->
+                val selected = color == value
+                Box(
+                    modifier = Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(
+                            color = Color(color),
+                            shape = CircleShape,
+                        )
+                        .border(
+                            width = if (selected) 3.dp else 0.dp,
+                            color = MaterialTheme.colorScheme.primary,
+                            shape = CircleShape,
+                        )
+                        .clickable {
+                            onColorChanged(color)
+                            onRecreate()
+                        },
+                ) {
+                    if (selected) {
+                        Surface(
+                            color = Color(color),
+                            modifier = Modifier.size(14.dp),
+                            shape = CircleShape,
+                        ) {}
+                    }
+                }
+            }
+        }
     }
 }
 
