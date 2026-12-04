@@ -291,6 +291,7 @@ class MainActivity : BaseActivity() {
                 // Status bar is handled by AppStateBanners (topBar) which applies its own windowInsetsPadding.
                 // Navigation bar bottom inset is handled by FloatingNavBar's scrim and capsule gap.
                 Scaffold(
+                    containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         AppStateBanners(
                             downloadedOnlyMode = downloadOnly,
