@@ -313,6 +313,7 @@ fun HomeScreen() {
     val scaffoldInsets = WindowInsets.statusBars
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 AppStateBanners(
