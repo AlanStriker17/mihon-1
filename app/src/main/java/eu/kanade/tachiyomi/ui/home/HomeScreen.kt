@@ -3,9 +3,16 @@ package eu.kanade.tachiyomi.ui.home
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,12 +21,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Badge
@@ -186,8 +194,8 @@ fun HomeScreen() {
     val indexing by graph.downloadCache.isInitializing
         .collectAsState()
 
-    // Selection mode state (from ShowBottomNavEvent)
-    var selectionModeActive by remember { mutableStateOf(false) }
+    // Floating nav bar visibility (auto-hide, e.g. during selection mode)
+    var navBarVisible by remember { mutableStateOf(true) }
 
     // Nav bar size preferences
     val capsuleHeightDp by graph.uiPreferences.floatingNavBarHeight
@@ -287,7 +295,11 @@ fun HomeScreen() {
         return
     }
 
-    val scaffoldInsets = WindowInsets.navigationBars
+    ResultEffect<ShowBottomNavEvent> { event ->
+        navBarVisible = event.visible
+    }
+
+    val scaffoldInsets = WindowInsets.statusBars
 
     Scaffold(
         topBar = {
@@ -299,26 +311,33 @@ fun HomeScreen() {
             )
         },
         bottomBar = {
-            FloatingNavBar(
-                tabs = TABS,
-                selectedTab = tabNavigator.current,
-                onTabClick = { tab ->
-                    if (tabNavigator.current != tab) {
-                        tabNavigator.replaceAll(tab)
-                    } else {
-                        resultEventBus.sendResult(
-                            resultKey = tab.reselectEventKey,
-                            result = Unit,
-                        )
-                    }
-                },
-                badgeProvider = { tab -> tabBadge(tab) },
-                capsuleHeightDp = capsuleHeightDp,
-                capsuleMaxWidthDp = capsuleMaxWidthDp,
-                position = capsulePosition,
-                bottomGapDp = capsuleBottomGapDp,
-                showLabels = capsuleShowLabels,
-            )
+            val reducedMotion = context.animatorDurationScale == 0f
+            AnimatedVisibility(
+                visible = navBarVisible,
+                enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandVertically(),
+                exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkVertically(),
+            ) {
+                FloatingNavBar(
+                    tabs = TABS,
+                    selectedTab = tabNavigator.current,
+                    onTabClick = { tab ->
+                        if (tabNavigator.current != tab) {
+                            tabNavigator.replaceAll(tab)
+                        } else {
+                            resultEventBus.sendResult(
+                                resultKey = tab.reselectEventKey,
+                                result = Unit,
+                            )
+                        }
+                    },
+                    badgeProvider = { tab -> tabBadge(tab) },
+                    capsuleHeightDp = capsuleHeightDp,
+                    capsuleMaxWidthDp = capsuleMaxWidthDp,
+                    position = capsulePosition,
+                    bottomGapDp = capsuleBottomGapDp,
+                    showLabels = capsuleShowLabels,
+                )
+            }
         },
         contentWindowInsets = WindowInsets(0),
     ) { contentPadding ->

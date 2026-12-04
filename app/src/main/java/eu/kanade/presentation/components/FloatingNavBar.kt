@@ -138,69 +138,71 @@ private fun NavBarItem(
                 selected = isSelected
             },
     ) {
-        Column(
+        // Pill and content share a Box so the active pill sits behind the icon/label
+        Box(
             modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            contentAlignment = Alignment.Center,
         ) {
             // Active pill indicator - solid primary fill
             if (isSelected) {
-                Box(
+                Surface(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp)
                         .padding(horizontal = 12.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.primary,
                 ) {
-                    Surface(
-                        modifier = Modifier.fillMaxSize(),
-                        shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    ) {
-                        // Empty - solid accent pill background
-                    }
+                    // Empty - solid accent pill background
                 }
             }
 
-            // Icon with badge
-            Box(
-                modifier = Modifier
-                    .size(28.dp)
-                    .wrapContentSize(Alignment.Center),
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
-                Icon(
-                    painter = options.icon,
-                    contentDescription = options.title,
-                    tint = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
+                // Icon with badge
+                Box(
+                    modifier = Modifier
+                        .size(28.dp)
+                        .wrapContentSize(Alignment.Center),
+                ) {
+                    Icon(
+                        painter = options.icon,
+                        contentDescription = options.title,
+                        tint = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
 
-                badge?.let {
-                    Badge(
-                        modifier = Modifier.align(Alignment.TopEnd),
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    ) {
-                        it()
+                    badge?.let {
+                        Badge(
+                            modifier = Modifier.align(Alignment.TopEnd),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ) {
+                            it()
+                        }
                     }
                 }
-            }
 
-            // Label (conditionally shown)
-            if (showLabels) {
-                Text(
-                    text = options.title,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Label (conditionally shown)
+                if (showLabels) {
+                    Text(
+                        text = options.title,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
