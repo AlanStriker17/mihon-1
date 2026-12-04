@@ -49,9 +49,9 @@ class HomeNavScrollConnection(
             (now - lastActionTime) >= debounceMs
         ) {
             if (direction == 1) {
-                onHide() // Scrolling down -> hide nav
-            } else {
                 onShow() // Scrolling up -> show nav
+            } else {
+                onHide() // Scrolling down -> hide nav
             }
             actionTriggered = true
             lastActionTime = now

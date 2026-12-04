@@ -39,6 +39,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -292,12 +293,14 @@ class MainActivity : BaseActivity() {
                 // Navigation bar bottom inset is handled by FloatingNavBar's scrim and capsule gap.
                 Scaffold(
                     topBar = {
-                        AppStateBanners(
-                            downloadedOnlyMode = downloadOnly,
-                            incognitoMode = incognito,
-                            indexing = indexing,
-                            modifier = Modifier.windowInsetsPadding(scaffoldInsets),
-                        )
+                        Surface(color = MaterialTheme.colorScheme.background) {
+                            AppStateBanners(
+                                downloadedOnlyMode = downloadOnly,
+                                incognitoMode = incognito,
+                                indexing = indexing,
+                                modifier = Modifier.windowInsetsPadding(scaffoldInsets),
+                            )
+                        }
                     },
                     contentWindowInsets = scaffoldInsets,
                 ) { contentPadding ->
