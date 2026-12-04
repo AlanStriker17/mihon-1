@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.slideInVertically
@@ -100,10 +99,10 @@ sealed interface TopLevelRoute : NavKey {
     data object Library : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val image = animatedVectorResource(R.drawable.animated_library)
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_library)
             return TabOptions(
                 title = stringResource(MR.strings.label_library),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
+                icon = rememberAnimatedVectorPainter(image, image, isSelected),
             )
         }
     }
@@ -112,10 +111,10 @@ sealed interface TopLevelRoute : NavKey {
     data object Updates : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val image = animatedVectorResource(R.drawable.animated_updates)
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_updates)
             return TabOptions(
                 title = stringResource(MR.strings.label_recent_updates),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
+                icon = rememberAnimatedVectorPainter(image, image, isSelected),
             )
         }
     }
@@ -124,10 +123,10 @@ sealed interface TopLevelRoute : NavKey {
     data object History : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val image = animatedVectorResource(R.drawable.animated_history)
+            val image = AnimatedImageVector.animatedVectorResource(R.drawable.animated_history)
             return TabOptions(
                 title = stringResource(MR.strings.label_recent_manga),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
+                icon = rememberAnimatedVectorPainter(image, image, isSelected),
             )
         }
     }
@@ -136,8 +135,8 @@ sealed interface TopLevelRoute : NavKey {
     data object Browse : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val enter = animatedVectorResource(R.drawable.animated_browse_enter)
-            val exit = animatedVectorResource(R.drawable.animated_browse_exit)
+            val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_enter)
+            val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_browse_exit)
             return TabOptions(
                 title = stringResource(MR.strings.browse),
                 icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
@@ -149,8 +148,8 @@ sealed interface TopLevelRoute : NavKey {
     data object More : TopLevelRoute {
         @Composable
         override fun options(isSelected: Boolean): TabOptions {
-            val enter = animatedVectorResource(R.drawable.animated_more_enter)
-            val exit = animatedVectorResource(R.drawable.animated_more_exit)
+            val enter = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_enter)
+            val exit = AnimatedImageVector.animatedVectorResource(R.drawable.animated_more_exit)
             return TabOptions(
                 title = stringResource(MR.strings.label_more),
                 icon = rememberAnimatedVectorPainter(enter, exit, isSelected),
