@@ -63,7 +63,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
-import mihon.core.metro.metroGraph
 import mihon.core.navigation.BackupRestoreListRoute
 import mihon.core.navigation.CreateBackupRoute
 import mihon.core.navigation.LocalNavigator
@@ -75,7 +74,6 @@ import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.manga.model.Manga
-import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StoragePreferences
@@ -421,7 +419,7 @@ data object SettingsDataScreen : SearchableSettings {
             }
         }
 
-        return Preference.PreferenceGroup(
+        if (showDialog) {
             ColumnSelectionDialog(
                 options = exportOptions,
                 onConfirm = { options ->
