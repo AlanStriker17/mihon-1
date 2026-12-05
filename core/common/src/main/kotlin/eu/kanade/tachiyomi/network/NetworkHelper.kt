@@ -22,6 +22,7 @@ class NetworkHelper(
     @AppCoroutineScope private val scope: CoroutineScope,
     private val context: Context,
     private val preferences: NetworkPreferences,
+    private val sourceRequestInspector: SourceRequestInspector,
 ) {
 
     val cookieJar = AndroidCookieJar()
@@ -40,6 +41,7 @@ class NetworkHelper(
             )
             .addInterceptor(UncaughtExceptionInterceptor())
             .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+            .addInterceptor(SourceRequestInspectorInterceptor(sourceRequestInspector, preferences))
 
         if (preferences.verboseLogging.get()) {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {

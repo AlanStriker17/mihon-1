@@ -25,6 +25,11 @@ class NetworkPreferences(
         isDebugBuild,
     )
 
+    val sourceRequestInspector: Preference<Boolean> = preferenceStore.getBoolean(
+        "source_request_inspector",
+        false,
+    )
+
     val dohProvider: Preference<Int> = preferenceStore.getInt("doh_provider", -1)
 
     val defaultUserAgent: Preference<String> = preferenceStore.getString(
