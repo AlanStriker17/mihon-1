@@ -18,6 +18,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.util.fastAll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
+import eu.kanade.domain.ui.UiPreferences
+import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
@@ -60,6 +63,7 @@ fun LibraryTab() {
     val resultBus = LocalResultEventBus.current
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
 
     val viewModel = metroViewModel<LibraryViewModel>()
     val settingsViewModel = metroViewModel<LibrarySettingsViewModel>()
@@ -178,7 +182,7 @@ fun LibraryTab() {
                     onToggleSelection = viewModel::toggleSelection,
                     onToggleRangeSelection = { category, manga ->
                         viewModel.toggleRangeSelection(category, manga)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.LongPress, hapticEnabled)
                     },
                     onRefresh = { onClickRefresh(state.activeCategory) },
                     onGlobalSearchClicked = {

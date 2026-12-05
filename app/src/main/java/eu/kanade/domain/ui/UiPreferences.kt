@@ -15,6 +15,7 @@ import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
 import tachiyomi.core.common.util.system.logcat
+import tachiyomi.presentation.core.components.material.CardStyle
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeFormatterBuilder
 import java.time.format.FormatStyle
@@ -40,6 +41,12 @@ class UiPreferences(
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
     val themeSeedColor: Preference<Int> = preferenceStore.getInt("pref_theme_seed_color_key", 0xFF0058CA.toInt())
+
+    val themeCornerRadius: Preference<Int> = preferenceStore.getInt("pref_corner_radius_key", 16)
+
+    val cardStyle: Preference<CardStyle> = preferenceStore.getEnum("pref_card_style_key", CardStyle.NONE)
+
+    val themeHapticFeedback: Preference<Boolean> = preferenceStore.getBoolean("pref_haptic_feedback_key", true)
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 

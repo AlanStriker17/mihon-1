@@ -41,6 +41,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import tachiyomi.presentation.core.components.material.LocalHapticFeedbackEnabled
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -201,6 +203,7 @@ fun BaseSliderItem(
     enabled: Boolean = true,
 ) {
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalHapticFeedbackEnabled.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -245,7 +248,7 @@ fun BaseSliderItem(
             onValueChange = f@{
                 if (!enabled || it == value) return@f
                 onChange(it)
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.TextHandleMove, hapticEnabled)
             },
             valueRange = valueRange,
             steps = steps,

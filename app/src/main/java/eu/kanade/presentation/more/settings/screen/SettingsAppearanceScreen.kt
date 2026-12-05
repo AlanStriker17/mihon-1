@@ -33,6 +33,7 @@ import androidx.core.app.ActivityCompat
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
+import tachiyomi.presentation.core.components.material.CardStyle
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
@@ -89,6 +90,15 @@ data object SettingsAppearanceScreen : SearchableSettings {
         val amoledPref = uiPreferences.themeDarkAmoled
         val amoled by amoledPref.collectAsState()
 
+        val cornerRadiusPref = uiPreferences.themeCornerRadius
+        val cornerRadius by cornerRadiusPref.collectAsState()
+
+        val cardStylePref = uiPreferences.cardStyle
+        val cardStyle by cardStylePref.collectAsState()
+
+        val hapticFeedbackPref = uiPreferences.themeHapticFeedback
+        val hapticFeedback by hapticFeedbackPref.collectAsState()
+
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.pref_category_theme),
             preferenceItems = listOf(
@@ -119,6 +129,27 @@ data object SettingsAppearanceScreen : SearchableSettings {
                         }
                     }
                 },
+                Preference.PreferenceItem.SliderPreference(
+                    preference = cornerRadiusPref,
+                    title = stringResource(MR.strings.pref_corner_radius),
+                    subtitle = stringResource(MR.strings.pref_corner_radius_summary),
+                    valueRange = 0..32,
+                    steps = 15,
+                    valueText = { "$it dp" },
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = cardStylePref,
+                    entries = mapOf(
+                        CardStyle.NONE to stringResource(MR.strings.card_style_none),
+                        CardStyle.ELEVATED to stringResource(MR.strings.card_style_elevated),
+                        CardStyle.OUTLINED to stringResource(MR.strings.card_style_outlined),
+                    ),
+                    title = stringResource(MR.strings.pref_card_style),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = hapticFeedbackPref,
+                    title = stringResource(MR.strings.pref_haptic_feedback),
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = amoledPref,
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),

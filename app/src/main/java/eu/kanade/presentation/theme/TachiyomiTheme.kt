@@ -2,12 +2,21 @@ package eu.kanade.presentation.theme
 
 import android.content.Context
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.CornerSize
+import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
+import tachiyomi.presentation.core.components.material.LocalCardStyle
+import tachiyomi.presentation.core.components.material.LocalHapticFeedbackEnabled
 import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.AmethystColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
@@ -31,6 +40,8 @@ import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import tachiyomi.presentation.core.components.material.CardStyle
+import tachiyomi.presentation.core.components.material.LocalCardStyle
 import mihon.app.di.appGraph
 
 @Composable
@@ -62,18 +73,36 @@ private fun BaseTachiyomiTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val uiPreferences = remember { context.appGraph.uiPreferences }
     val isDark = isSystemInDarkTheme()
-    MaterialExpressiveTheme(
-        colorScheme = remember(appTheme, isDark, isAmoled) {
-            getThemeColorScheme(
-                context = context,
-                appTheme = appTheme,
-                isDark = isDark,
-                isAmoled = isAmoled,
-            )
-        },
-        content = content,
-    )
+    val cornerRadius = uiPreferences.themeCornerRadius.get()
+    val cardStyle = uiPreferences.cardStyle.get()
+    val customShapes = remember(cornerRadius) {
+        Shapes(
+            extraSmall = RoundedCornerShape(CornerSize((cornerRadius / 4).coerceAtLeast(0).dp)),
+            small = RoundedCornerShape(CornerSize((cornerRadius / 2).dp)),
+            medium = RoundedCornerShape(CornerSize(cornerRadius.dp)),
+            large = RoundedCornerShape(CornerSize((cornerRadius * 1.5f).dp)),
+            extraLarge = RoundedCornerShape(CornerSize((cornerRadius * 2).dp)),
+        )
+    }
+    CompositionLocalProvider(
+        LocalCardStyle provides cardStyle,
+        LocalHapticFeedbackEnabled provides uiPreferences.themeHapticFeedback.get(),
+    ) {
+        MaterialExpressiveTheme(
+            colorScheme = remember(appTheme, isDark, isAmoled, cornerRadius) {
+                getThemeColorScheme(
+                    context = context,
+                    appTheme = appTheme,
+                    isDark = isDark,
+                    isAmoled = isAmoled,
+                )
+            },
+            shapes = customShapes,
+            content = content,
+        )
+    }
 }
 
 private fun getThemeColorScheme(

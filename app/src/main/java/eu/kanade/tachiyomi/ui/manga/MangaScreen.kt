@@ -18,6 +18,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEventBus
+import eu.kanade.domain.ui.UiPreferences
+import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.manga.model.toSManga
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
@@ -75,6 +78,8 @@ fun MangaScreen(
     val setAssistUrl = LocalAssistUrl.current
     val context = LocalContext.current
     val haptic = LocalHapticFeedback.current
+    val uiPreferences = remember { context.appGraph.uiPreferences }
+    val hapticEnabled = uiPreferences.themeHapticFeedback.get()
     val isTabletUi = isTabletUi()
     val viewModel =
         assistedMetroViewModel<MangaViewModel, MangaViewModel.Factory> {
@@ -120,7 +125,7 @@ fun MangaScreen(
             } else {
                 viewModel.toggleFavorite()
             }
-            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+            haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.LongPress, hapticEnabled)
         },
         onWebViewClicked = {
             openMangaInWebView(

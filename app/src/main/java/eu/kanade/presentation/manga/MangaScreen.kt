@@ -45,6 +45,9 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
+import eu.kanade.domain.ui.UiPreferences
+import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
@@ -737,6 +740,7 @@ private fun LazyListScope.sharedChapterItems(
         contentType = { MangaScreenItem.CHAPTER },
     ) { item ->
         val haptic = LocalHapticFeedback.current
+        val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
 
         when (item) {
             is ChapterList.MissingCount -> {
@@ -772,7 +776,7 @@ private fun LazyListScope.sharedChapterItems(
                     chapterSwipeEndAction = chapterSwipeEndAction,
                     onLongClick = {
                         onChapterSelected(item, !item.selected, true)
-                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.LongPress, hapticEnabled)
                     },
                     onClick = {
                         onChapterItemClick(

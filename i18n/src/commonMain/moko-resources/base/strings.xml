@@ -281,6 +281,13 @@
     <string name="theme_rose">Rose</string>
     <string name="theme_highcontrast">High contrast</string>
     <string name="pref_theme_seed_color">Seed color</string>
+    <string name="pref_corner_radius">Corner radius</string>
+    <string name="pref_corner_radius_summary">Adjust the roundness of corners across the app</string>
+    <string name="pref_card_style">Card style</string>
+    <string name="card_style_none">None</string>
+    <string name="card_style_elevated">Elevated</string>
+    <string name="card_style_outlined">Outlined</string>
+    <string name="pref_haptic_feedback">Haptic feedback</string>
     <string name="pref_dark_theme_pure_black">Pure black dark mode</string>
     <string name="pref_relative_format">Relative timestamps</string>
     <!-- "Today" instead of "2023-12-31" -->

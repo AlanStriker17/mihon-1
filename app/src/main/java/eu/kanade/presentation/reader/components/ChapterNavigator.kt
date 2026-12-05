@@ -38,6 +38,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalContext
+import eu.kanade.domain.ui.UiPreferences
+import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -76,6 +80,7 @@ fun ChapterNavigator(
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
+    val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
 
     val state = if (totalPages > 1) {
         key(totalPages) {
@@ -96,7 +101,7 @@ fun ChapterNavigator(
     val sliderDragged by interactionSource.collectIsDraggedAsState()
     LaunchedEffect(currentPage) {
         if (sliderDragged) {
-            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            haptic.performHapticFeedbackIfEnabled(HapticFeedbackType.TextHandleMove, hapticEnabled)
         }
     }
 
