@@ -394,12 +394,11 @@ data object SettingsDataScreen : SearchableSettings {
 
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val sourceRepository = remember { context.metroGraph<SourceRepository>() }
-        val mangaRepository = remember { context.metroGraph<MangaRepository>() }
-        val sourceManager = remember { context.metroGraph<SourceManager>() }
+        val getFavorites = remember { context.appGraph.getFavorites }
+        val sourceManager = remember { context.appGraph.sourceManager }
         var favorites by remember { mutableStateOf<List<Manga>>(emptyList()) }
         LaunchedEffect(Unit) {
-            favorites = mangaRepository.getFavorites()
+            favorites = getFavorites.await()
         }
 
         val saveFileLauncher = rememberLauncherForActivityResult(
@@ -422,34 +421,7 @@ data object SettingsDataScreen : SearchableSettings {
             }
         }
 
-        val importFileLauncher = rememberLauncherForActivityResult(
-            contract = ActivityResultContracts.OpenDocument(),
-        ) { uri ->
-            if (uri == null) return@rememberLauncherForActivityResult
-            try {
-                context.contentResolver.takePersistableUriPermission(
-                    uri,
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
-                )
-            } catch (e: SecurityException) {
-                logcat(LogPriority.ERROR, e)
-            }
-            scope.launch {
-                val entries = LibraryExporter.importPreview(
-                    context = context,
-                    uri = uri,
-                    sourceRepository = sourceRepository,
-                    mangaRepository = mangaRepository,
-                )
-                importEntries = entries
-                selectedImportIndices = entries.indices
-                    .filter { entries[it].status == ImportStatus.NEW }
-                    .toSet()
-                showImportDialog = true
-            }
-        }
-
-        if (showDialog) {
+        return Preference.PreferenceGroup(
             ColumnSelectionDialog(
                 options = exportOptions,
                 onConfirm = { options ->
@@ -460,48 +432,12 @@ data object SettingsDataScreen : SearchableSettings {
             )
         }
 
-        if (showImportDialog) {
-            ImportPreviewDialog(
-                entries = importEntries,
-                selectedIndices = selectedImportIndices,
-                onSelectionChanged = { selectedImportIndices = it },
-                onConfirm = {
-                    isImporting = true
-                    scope.launch {
-                        LibraryExporter.applyImport(
-                            context = context,
-                            entries = importEntries,
-                            toImportIndices = selectedImportIndices,
-                            sourceRepository = sourceRepository,
-                            sourceManager = sourceManager,
-                            mangaRepository = mangaRepository,
-                        )
-                        isImporting = false
-                        showImportDialog = false
-                        importEntries = emptyList()
-                        selectedImportIndices = emptySet()
-                        context.toast(MR.strings.library_imported)
-                    }
-                },
-                onDismissRequest = {
-                    showImportDialog = false
-                    importEntries = emptyList()
-                    selectedImportIndices = emptySet()
-                },
-            )
-        }
-
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.export),
             preferenceItems = listOf(
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.library_list),
                     onClick = { showDialog = true },
-                ),
-                Preference.PreferenceItem.TextPreference(
-                    title = stringResource(MR.strings.library_import),
-                    onClick = { importFileLauncher.launchOrToast(context, arrayOf("text/csv")) },
-                ),
             ),
         )
     }
