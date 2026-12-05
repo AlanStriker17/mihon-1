@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.graphics.res.animatedVectorResource
+import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -11,6 +13,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -33,9 +38,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.animation.graphics.res.animatedVectorResource
-import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter as rememberVectorPainter
-import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -53,9 +55,18 @@ import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import eu.kanade.presentation.util.rememberAnimatedVectorPainter
+import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
+import eu.kanade.tachiyomi.ui.browse.BrowseTab
+import eu.kanade.tachiyomi.ui.history.HistoryTab
+import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
+import eu.kanade.tachiyomi.ui.library.LibraryTab
+import eu.kanade.tachiyomi.ui.more.MoreTab
+import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.serialization.Serializable
@@ -67,28 +78,17 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.rememberNavigator
 import mihon.presentation.core.util.isTabletUi
+import soup.compose.material.motion.animation.materialFadeThroughIn
+import soup.compose.material.motion.animation.materialFadeThroughOut
+import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.NavigationBar
 import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.util.LocalHomeBottomInset
-import tachiyomi.presentation.core.util.collectAsState
-import eu.kanade.tachiyomi.R
-import eu.kanade.presentation.util.rememberAnimatedVectorPainter
-import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
-import eu.kanade.tachiyomi.ui.browse.BrowseTab
-import eu.kanade.tachiyomi.ui.history.HistoryTab
-import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
-import eu.kanade.tachiyomi.ui.library.LibraryTab
-import eu.kanade.tachiyomi.ui.more.MoreTab
-import eu.kanade.tachiyomi.ui.updates.UpdatesTab
-import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
-import androidx.compose.foundation.layout.WindowInsets
+import tachiyomi.presentation.core.util.LocalHomeBottomInset
+import tachiyomi.presentation.core.util.collectAsState
+import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter as rememberVectorPainter
 
 @Serializable
 sealed interface TopLevelRoute : NavKey {
@@ -180,7 +180,8 @@ fun HomeScreen() {
     var isBottomNavScrolledVisibleState = remember { mutableStateOf(true) }
     var isSelectionModeActiveState = remember { mutableStateOf(false) }
 
-    val isBottomNavVisible = !isSelectionModeActiveState.value && (if (autoHideBottomBar) isBottomNavScrolledVisibleState.value else true)
+    val isBottomNavVisible =
+        !isSelectionModeActiveState.value && (if (autoHideBottomBar) isBottomNavScrolledVisibleState.value else true)
 
     val bottomBarNestedScrollConnection = remember(autoHideBottomBar) {
         object : NestedScrollConnection {

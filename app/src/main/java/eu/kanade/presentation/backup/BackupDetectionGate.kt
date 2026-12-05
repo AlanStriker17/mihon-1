@@ -3,13 +3,12 @@ package eu.kanade.presentation.backup
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.net.toUri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState as collectStateFlowAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.core.net.toUri
 import com.hippo.unifile.UniFile
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.tachiyomi.util.system.launchOrToast
@@ -20,6 +19,7 @@ import mihon.core.navigation.RestoreBackupRoute
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.presentation.core.util.collectAsState
+import androidx.compose.runtime.collectAsState as collectStateFlowAsState
 
 @Composable
 fun BackupDetectionGate(onboardingPref: Preference<Boolean>) {

@@ -15,10 +15,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.AppTheme
-import tachiyomi.presentation.core.components.material.LocalCardStyle
-import tachiyomi.presentation.core.components.material.LocalHapticFeedbackEnabled
-import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.AmethystColorScheme
+import eu.kanade.presentation.theme.colorscheme.BaseColorScheme
 import eu.kanade.presentation.theme.colorscheme.CatppuccinColorScheme
 import eu.kanade.presentation.theme.colorscheme.ForestColorScheme
 import eu.kanade.presentation.theme.colorscheme.GreenAppleColorScheme
@@ -40,9 +38,10 @@ import eu.kanade.presentation.theme.colorscheme.TidalWaveColorScheme
 import eu.kanade.presentation.theme.colorscheme.TokyoNightColorScheme
 import eu.kanade.presentation.theme.colorscheme.YinYangColorScheme
 import eu.kanade.presentation.theme.colorscheme.YotsubaColorScheme
+import mihon.app.di.appGraph
 import tachiyomi.presentation.core.components.material.CardStyle
 import tachiyomi.presentation.core.components.material.LocalCardStyle
-import mihon.app.di.appGraph
+import tachiyomi.presentation.core.components.material.LocalHapticFeedbackEnabled
 
 @Composable
 fun TachiyomiTheme(

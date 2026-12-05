@@ -46,8 +46,6 @@ import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
 import eu.kanade.domain.ui.UiPreferences
-import mihon.app.di.appGraph
-import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
@@ -64,6 +62,7 @@ import eu.kanade.tachiyomi.source.getNameForMangaInfo
 import eu.kanade.tachiyomi.ui.manga.ChapterList
 import eu.kanade.tachiyomi.ui.manga.MangaViewModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
+import mihon.app.di.appGraph
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
 import tachiyomi.domain.chapter.model.Chapter
@@ -75,9 +74,11 @@ import tachiyomi.presentation.core.components.TwoPanelBox
 import tachiyomi.presentation.core.components.VerticalFastScroller
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.components.material.performHapticFeedbackIfEnabled
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.shouldExpandFAB
 import tachiyomi.source.local.isLocal
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @Composable
@@ -741,12 +742,20 @@ private fun LazyListScope.sharedChapterItems(
     ) { item ->
         val haptic = LocalHapticFeedback.current
         val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
+        val now = Clock.System.now()
+        val highlightDays = LocalContext.current.appGraph.libraryPreferences.newChapterHighlightDays.get()
+        val dayMillis = 24 * 60 * 60 * 1000L
 
         when (item) {
             is ChapterList.MissingCount -> {
                 MissingChapterCountListItem(count = item.count)
             }
             is ChapterList.Item -> {
+                val fetchedAt = item.chapter.dateFetch
+                val daysSinceFetch = (
+                    now.toEpochMilliseconds() -
+                        (fetchedAt?.toEpochMilliseconds() ?: 0L)
+                    ) / dayMillis
                 MangaChapterListItem(
                     title = if (manga.displayMode == Manga.CHAPTER_DISPLAY_NUMBER) {
                         stringResource(
@@ -768,6 +777,7 @@ private fun LazyListScope.sharedChapterItems(
                     scanlator = item.chapter.scanlator.takeIf { !it.isNullOrBlank() },
                     read = item.chapter.read,
                     bookmark = item.chapter.bookmark,
+                    isNew = fetchedAt != null && daysSinceFetch <= highlightDays.toLong(),
                     selected = item.selected,
                     downloadIndicatorEnabled = !isAnyChapterSelected && !manga.isLocal(),
                     downloadStateProvider = { item.downloadState },

@@ -74,6 +74,7 @@ import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorat
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.source.interactor.GetIncognitoState
+import eu.kanade.presentation.backup.BackupDetectionGate
 import eu.kanade.presentation.components.AdaptiveSheet
 import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
@@ -122,7 +123,6 @@ import mihon.core.navigation.Navigator
 import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.NewUpdateRoute
 import mihon.core.navigation.OnboardingRoute
-import eu.kanade.presentation.backup.BackupDetectionGate
 import mihon.core.navigation.RestoreBackupRoute
 import mihon.core.navigation.SupportUsRoute
 import mihon.core.navigation.TrackInfoDialogRoute

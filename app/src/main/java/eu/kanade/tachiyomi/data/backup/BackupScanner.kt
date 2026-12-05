@@ -22,7 +22,7 @@ class BackupScanner(
 
     suspend fun scan(
         folderUri: String,
-        onProgress: ( scanned: Int) -> Unit = {},
+        onProgress: (scanned: Int) -> Unit = {},
     ): ScanResult = withContext(Dispatchers.IO) {
         val root = UniFile.fromUri(context, folderUri.toUri())
         if (root == null || !root.exists() || !root.isDirectory) {

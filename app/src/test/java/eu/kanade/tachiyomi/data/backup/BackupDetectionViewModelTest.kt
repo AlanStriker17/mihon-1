@@ -2,12 +2,12 @@ package eu.kanade.tachiyomi.data.backup
 
 import eu.kanade.presentation.backup.BackupDetectionViewModel
 import eu.kanade.tachiyomi.data.backup.BackupScanner.ScanResult
+import io.kotest.matchers.shouldBe
 import io.mockk.arg
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
