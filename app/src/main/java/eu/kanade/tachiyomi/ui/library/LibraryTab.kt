@@ -24,7 +24,6 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.components.DynamicAppBar
 import eu.kanade.presentation.components.DynamicAppBarActions
-import eu.kanade.presentation.components.FloatingNavigationDock
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
@@ -149,12 +148,6 @@ fun LibraryTab() {
             )
         },
         bottomBar = {
-            FloatingNavigationDock(
-                currentRoute = TopLevelRoute.Library,
-                onDestinationClick = { route ->
-                    navigator.push(route)
-                },
-            )
             LibraryBottomActionMenu(
                 visible = state.selectionMode,
                 onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
