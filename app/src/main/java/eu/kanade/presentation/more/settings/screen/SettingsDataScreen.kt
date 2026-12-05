@@ -436,9 +436,9 @@ data object SettingsDataScreen : SearchableSettings {
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.library_list),
                     onClick = { showDialog = true },
+                ),
             ),
-        ),
-    )
+        )
 
     @Composable
     private fun ColumnSelectionDialog(
