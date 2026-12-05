@@ -63,6 +63,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
+import mihon.core.metro.metroGraph
 import mihon.core.navigation.BackupRestoreListRoute
 import mihon.core.navigation.CreateBackupRoute
 import mihon.core.navigation.LocalNavigator
@@ -74,6 +75,7 @@ import tachiyomi.core.common.storage.displayablePath
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.backup.service.BackupPreferences
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.domain.storage.service.StoragePreferences
@@ -392,11 +394,12 @@ data object SettingsDataScreen : SearchableSettings {
 
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val getFavorites = remember { context.appGraph.getFavorites }
-        val sourceManager = remember { context.appGraph.sourceManager }
+        val sourceRepository = remember { context.metroGraph<SourceRepository>() }
+        val mangaRepository = remember { context.metroGraph<MangaRepository>() }
+        val sourceManager = remember { context.metroGraph<SourceManager>() }
         var favorites by remember { mutableStateOf<List<Manga>>(emptyList()) }
         LaunchedEffect(Unit) {
-            favorites = getFavorites.await()
+            favorites = mangaRepository.getFavorites()
         }
 
         val saveFileLauncher = rememberLauncherForActivityResult(
@@ -419,6 +422,33 @@ data object SettingsDataScreen : SearchableSettings {
             }
         }
 
+        val importFileLauncher = rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.OpenDocument(),
+        ) { uri ->
+            if (uri == null) return@rememberLauncherForActivityResult
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION,
+                )
+            } catch (e: SecurityException) {
+                logcat(LogPriority.ERROR, e)
+            }
+            scope.launch {
+                val entries = LibraryExporter.importPreview(
+                    context = context,
+                    uri = uri,
+                    sourceRepository = sourceRepository,
+                    mangaRepository = mangaRepository,
+                )
+                importEntries = entries
+                selectedImportIndices = entries.indices
+                    .filter { entries[it].status == ImportStatus.NEW }
+                    .toSet()
+                showImportDialog = true
+            }
+        }
+
         if (showDialog) {
             ColumnSelectionDialog(
                 options = exportOptions,
@@ -430,6 +460,37 @@ data object SettingsDataScreen : SearchableSettings {
             )
         }
 
+        if (showImportDialog) {
+            ImportPreviewDialog(
+                entries = importEntries,
+                selectedIndices = selectedImportIndices,
+                onSelectionChanged = { selectedImportIndices = it },
+                onConfirm = {
+                    isImporting = true
+                    scope.launch {
+                        LibraryExporter.applyImport(
+                            context = context,
+                            entries = importEntries,
+                            toImportIndices = selectedImportIndices,
+                            sourceRepository = sourceRepository,
+                            sourceManager = sourceManager,
+                            mangaRepository = mangaRepository,
+                        )
+                        isImporting = false
+                        showImportDialog = false
+                        importEntries = emptyList()
+                        selectedImportIndices = emptySet()
+                        context.toast(MR.strings.library_imported)
+                    }
+                },
+                onDismissRequest = {
+                    showImportDialog = false
+                    importEntries = emptyList()
+                    selectedImportIndices = emptySet()
+                },
+            )
+        }
+
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.export),
             preferenceItems = listOf(
@@ -437,8 +498,13 @@ data object SettingsDataScreen : SearchableSettings {
                     title = stringResource(MR.strings.library_list),
                     onClick = { showDialog = true },
                 ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(MR.strings.library_import),
+                    onClick = { importFileLauncher.launchOrToast(context, arrayOf("text/csv")) },
+                ),
             ),
         )
+    }
 
     @Composable
     private fun ColumnSelectionDialog(
