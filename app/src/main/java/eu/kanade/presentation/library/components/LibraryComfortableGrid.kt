@@ -33,9 +33,7 @@ internal fun LibraryComfortableGrid(
             contentType = { "library_comfortable_grid_item" },
         ) { libraryItem ->
             val manga = libraryItem.libraryManga.manga
-            MangaComfortableGridItem(
-                isSelected = manga.id in selection,
-                title = manga.title,
+            RefinedMangaComfortableGridItem(
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,
@@ -43,6 +41,9 @@ internal fun LibraryComfortableGrid(
                     url = manga.thumbnailUrl,
                     lastModified = manga.coverLastModified,
                 ),
+                title = manga.title,
+                subtitle = null,
+                isSelected = manga.id in selection,
                 coverBadgeStart = {
                     DownloadsBadge(count = libraryItem.badges.downloadCount)
                     UnreadBadge(count = libraryItem.badges.unreadCount)
@@ -60,6 +61,7 @@ internal fun LibraryComfortableGrid(
                 } else {
                     null
                 },
+                showContinueReading = onClickContinueReading != null && libraryItem.unreadCount > 0,
             )
         }
     }

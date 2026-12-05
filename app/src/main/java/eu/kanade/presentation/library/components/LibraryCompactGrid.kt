@@ -34,9 +34,7 @@ internal fun LibraryCompactGrid(
             contentType = { "library_compact_grid_item" },
         ) { libraryItem ->
             val manga = libraryItem.libraryManga.manga
-            MangaCompactGridItem(
-                isSelected = manga.id in selection,
-                title = manga.title.takeIf { showTitle },
+            RefinedMangaCompactGridItem(
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,
@@ -44,6 +42,9 @@ internal fun LibraryCompactGrid(
                     url = manga.thumbnailUrl,
                     lastModified = manga.coverLastModified,
                 ),
+                title = manga.title.takeIf { showTitle } ?: "",
+                subtitle = null,
+                isSelected = manga.id in selection,
                 coverBadgeStart = {
                     DownloadsBadge(count = libraryItem.badges.downloadCount)
                     UnreadBadge(count = libraryItem.badges.unreadCount)
@@ -61,6 +62,7 @@ internal fun LibraryCompactGrid(
                 } else {
                     null
                 },
+                showContinueReading = onClickContinueReading != null && libraryItem.unreadCount > 0,
             )
         }
     }

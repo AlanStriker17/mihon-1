@@ -44,9 +44,7 @@ internal fun LibraryList(
             contentType = { "library_list_item" },
         ) { libraryItem ->
             val manga = libraryItem.libraryManga.manga
-            MangaListItem(
-                isSelected = manga.id in selection,
-                title = manga.title,
+            RefinedMangaListItem(
                 coverData = MangaCover(
                     mangaId = manga.id,
                     sourceId = manga.source,
@@ -54,6 +52,9 @@ internal fun LibraryList(
                     url = manga.thumbnailUrl,
                     lastModified = manga.coverLastModified,
                 ),
+                title = manga.title,
+                subtitle = null,
+                isSelected = manga.id in selection,
                 badge = {
                     DownloadsBadge(count = libraryItem.badges.downloadCount)
                     UnreadBadge(count = libraryItem.badges.unreadCount)

@@ -22,10 +22,13 @@ import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
+import eu.kanade.presentation.components.DynamicAppBar
+import eu.kanade.presentation.components.DynamicAppBarActions
+import eu.kanade.presentation.components.FloatingNavigationDock
+import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
 import eu.kanade.presentation.library.components.LibraryContent
-import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
@@ -45,6 +48,7 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationConfigRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import androidx.compose.material3.MaterialTheme
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryManga
@@ -86,24 +90,25 @@ fun LibraryTab() {
         started
     }
 
-    Scaffold(
-        topBar = { scrollBehavior ->
-            val title = state.getToolbarTitle(
-                defaultTitle = stringResource(MR.strings.label_library),
-                defaultCategoryTitle = stringResource(MR.strings.label_default),
-                page = state.coercedActiveCategoryIndex,
-            )
-            LibraryToolbar(
-                hasActiveFilters = state.hasActiveFilters,
-                selectedCount = state.selection.size,
-                title = title,
-                onClickUnselectAll = viewModel::clearSelection,
-                onClickSelectAll = viewModel::selectAll,
-                onClickInvertSelection = viewModel::invertSelection,
-                onClickFilter = viewModel::showSettingsDialog,
-                onClickRefresh = { scope.launch { onClickRefresh(state.activeCategory) } },
-                onClickGlobalUpdate = { scope.launch { onClickRefresh(null) } },
-                onClickOpenRandomManga = {
+    val appBarActions = remember(state.hasActiveFilters) {
+        listOf(
+            AppBar.Action(
+                title = stringResource(MR.strings.action_filter),
+                icon = MaterialSymbols.Rounded.FilterList,
+                iconTint = if (state.hasActiveFilters) MaterialTheme.colorScheme.active else null,
+                onClick = viewModel::showSettingsDialog,
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.action_update_library),
+                onClick = { scope.launch { onClickRefresh(null) } },
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.action_update_category),
+                onClick = { scope.launch { onClickRefresh(state.activeCategory) } },
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.action_open_random_manga),
+                onClick = {
                     scope.launch {
                         val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
                         if (randomItem != null) {
@@ -115,15 +120,40 @@ fun LibraryTab() {
                         }
                     }
                 },
-                onClickViewArchive = { navigator.push(ArchiveRoute) },
-                onClickScanDuplicates = { navigator.push(DuplicateScanRoute) },
-                searchQuery = state.searchQuery,
-                onSearchQueryChange = viewModel::search,
-                // For scroll overlay when no tab
-                scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.action_view_archive),
+                onClick = { navigator.push(ArchiveRoute) },
+            ),
+            AppBar.OverflowAction(
+                title = stringResource(MR.strings.action_scan_duplicates),
+                onClick = { navigator.push(DuplicateScanRoute) },
+            ),
+        )
+    }
+
+    Scaffold(
+        topBar = { scrollBehavior ->
+            DynamicAppBar(
+                title = state.getToolbarTitle(
+                    defaultTitle = stringResource(MR.strings.label_library),
+                    defaultCategoryTitle = stringResource(MR.strings.label_default),
+                    page = state.coercedActiveCategoryIndex,
+                ).text,
+                subtitle = if (state.hasActiveFilters) stringResource(MR.strings.action_filter) else null,
+                actions = { DynamicAppBarActions(appBarActions) },
+                scrollBehavior = scrollBehavior,
             )
         },
         bottomBar = {
+            FloatingNavigationDock(
+                currentRoute = TopLevelRoute.Library,
+                onDestinationClick = { route ->
+                    navigator.push(route.route)
+                },
+                updateBadgeCount = state.updatesCount,
+                historyBadgeCount = state.historyCount,
+            )
             LibraryBottomActionMenu(
                 visible = state.selectionMode,
                 onChangeCategoryClicked = viewModel::openChangeCategoryDialog,
