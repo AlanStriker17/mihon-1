@@ -30,6 +30,7 @@ import eu.kanade.tachiyomi.ui.browse.extension.details.SourcePreferencesScreen
 import eu.kanade.tachiyomi.ui.browse.migration.manga.MigrateMangaScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSearchScreen
 import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSourceSearchScreen
+import eu.kanade.tachiyomi.ui.browse.source.SourceRequestInspectorScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
@@ -131,6 +132,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SourcePreferencesRoute> { route ->
         SourcePreferencesScreen(route.sourceId)
+    }
+    entry<SourceRequestInspectorRoute> {
+        SourceRequestInspectorScreen()
     }
 
     entry<CategoryRoute> {

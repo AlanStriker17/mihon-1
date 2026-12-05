@@ -1229,4 +1229,17 @@
     <string name="donationCampaign.paragraph3">Regardless, Mihon will continue to be maintained by me and the volunteers, and it will stay open source.</string>
     <string name="donationCampaign.contactPlatform">Discord</string>
     <string name="donationCampaign.dismiss">Dismiss</string>
+    <string name="source_request_inspector_title">Source request inspector</string>
+    <string name="source_request_inspector_empty">No requests logged</string>
+    <string name="source_request_inspector_no_matches">No matching requests</string>
+    <string name="source_request_inspector_search">Search URL</string>
+    <string name="source_request_inspector_source_all">All sources</string>
+    <string name="source_request_inspector_status_all">All</string>
+    <string name="source_request_inspector_status_success">Success</string>
+    <string name="source_request_inspector_status_error">Error</string>
+    <string name="source_request_inspector_copy">Copy details</string>
+    <string name="source_request_inspector_clear">Clear log</string>
+    <string name="source_request_inspector_clear_title">Clear request log?</string>
+    <string name="source_request_inspector_clear_message">All logged requests will be removed.</string>
+    <string name="source_request_inspector_clear_confirm">Clear</string>
 </resources>

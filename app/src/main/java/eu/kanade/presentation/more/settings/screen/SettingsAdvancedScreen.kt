@@ -53,6 +53,7 @@ import mihon.core.navigation.ClearDatabaseRoute
 import mihon.core.navigation.DebugInfoRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.OnboardingRoute
+import mihon.core.navigation.SourceRequestInspectorRoute
 import okhttp3.Headers
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -107,6 +108,10 @@ data object SettingsAdvancedScreen : SearchableSettings {
                     context.toast(MR.strings.requires_app_restart)
                     true
                 },
+            ),
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(MR.strings.source_request_inspector_title),
+                onClick = { navigator.push(SourceRequestInspectorRoute) },
             ),
             Preference.PreferenceItem.ListPreference(
                 preference = basePreferences.imageCacheSize,
