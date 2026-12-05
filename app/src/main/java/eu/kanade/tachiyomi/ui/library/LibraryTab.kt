@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.library
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.ReportDrawnWhen
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -92,6 +93,7 @@ fun LibraryTab() {
     }
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0),
         topBar = { scrollBehavior ->
             val title = state.getToolbarTitle(
                 defaultTitle = stringResource(MR.strings.label_library),
