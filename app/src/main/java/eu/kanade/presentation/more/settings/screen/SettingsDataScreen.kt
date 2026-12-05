@@ -437,8 +437,8 @@ data object SettingsDataScreen : SearchableSettings {
                     title = stringResource(MR.strings.library_list),
                     onClick = { showDialog = true },
             ),
-        )
-    }
+        ),
+    )
 
     @Composable
     private fun ColumnSelectionDialog(
