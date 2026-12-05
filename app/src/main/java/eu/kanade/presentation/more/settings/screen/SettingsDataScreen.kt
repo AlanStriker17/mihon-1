@@ -63,7 +63,6 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import logcat.LogPriority
 import mihon.app.di.appGraph
-import mihon.core.metro.metroGraph
 import mihon.core.navigation.BackupRestoreListRoute
 import mihon.core.navigation.CreateBackupRoute
 import mihon.core.navigation.LocalNavigator
@@ -394,9 +393,9 @@ data object SettingsDataScreen : SearchableSettings {
 
         val context = LocalContext.current
         val scope = rememberCoroutineScope()
-        val sourceRepository = remember { context.metroGraph<SourceRepository>() }
-        val mangaRepository = remember { context.metroGraph<MangaRepository>() }
-        val sourceManager = remember { context.metroGraph<SourceManager>() }
+        val sourceRepository = remember { context.appGraph.sourceRepository }
+        val mangaRepository = remember { context.appGraph.mangaRepository }
+        val sourceManager = remember { context.appGraph.sourceManager }
         var favorites by remember { mutableStateOf<List<Manga>>(emptyList()) }
         LaunchedEffect(Unit) {
             favorites = mangaRepository.getFavorites()
