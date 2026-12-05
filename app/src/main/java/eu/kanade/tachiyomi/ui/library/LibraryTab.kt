@@ -48,6 +48,7 @@ import mihon.core.navigation.MangaRoute
 import mihon.core.navigation.MigrationConfigRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
+import mihon.icons.materialsymbols.rounded.FilterList
 import androidx.compose.material3.MaterialTheme
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.domain.category.model.Category
@@ -60,6 +61,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
 import tachiyomi.presentation.core.screens.LoadingScreen
+import tachiyomi.presentation.core.theme.active
 import tachiyomi.source.local.isLocal
 
 @Composable
@@ -90,58 +92,59 @@ fun LibraryTab() {
         started
     }
 
-    val appBarActions = remember(state.hasActiveFilters) {
-        listOf(
-            AppBar.Action(
-                title = stringResource(MR.strings.action_filter),
-                icon = MaterialSymbols.Rounded.FilterList,
-                iconTint = if (state.hasActiveFilters) MaterialTheme.colorScheme.active else null,
-                onClick = viewModel::showSettingsDialog,
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_update_library),
-                onClick = { scope.launch { onClickRefresh(null) } },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_update_category),
-                onClick = { scope.launch { onClickRefresh(state.activeCategory) } },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_open_random_manga),
-                onClick = {
-                    scope.launch {
-                        val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
-                        if (randomItem != null) {
-                            navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
-                        } else {
-                            snackbarHostState.showSnackbar(
-                                context.stringResource(MR.strings.information_no_entries_found),
-                            )
-                        }
-                    }
-                },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_view_archive),
-                onClick = { navigator.push(ArchiveRoute) },
-            ),
-            AppBar.OverflowAction(
-                title = stringResource(MR.strings.action_scan_duplicates),
-                onClick = { navigator.push(DuplicateScanRoute) },
-            ),
-        )
-    }
-
     Scaffold(
         topBar = { scrollBehavior ->
+            val title = state.getToolbarTitle(
+                defaultTitle = stringResource(MR.strings.label_library),
+                defaultCategoryTitle = stringResource(MR.strings.label_default),
+                page = state.coercedActiveCategoryIndex,
+            )
             DynamicAppBar(
-                title = state.getToolbarTitle(
-                    defaultTitle = stringResource(MR.strings.label_library),
-                    defaultCategoryTitle = stringResource(MR.strings.label_default),
-                    page = state.coercedActiveCategoryIndex,
-                ).text,
+                title = title.text,
                 subtitle = if (state.hasActiveFilters) stringResource(MR.strings.action_filter) else null,
-                actions = { DynamicAppBarActions(appBarActions) },
+                actions = {
+                    val filterTint = if (state.hasActiveFilters) MaterialTheme.colorScheme.active else null
+                    val appBarActions = listOf(
+                        AppBar.Action(
+                            title = stringResource(MR.strings.action_filter),
+                            icon = MaterialSymbols.Rounded.FilterList,
+                            iconTint = filterTint,
+                            onClick = viewModel::showSettingsDialog,
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_update_library),
+                            onClick = { scope.launch { onClickRefresh(null) } },
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_update_category),
+                            onClick = { scope.launch { onClickRefresh(state.activeCategory) } },
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_open_random_manga),
+                            onClick = {
+                                scope.launch {
+                                    val randomItem = viewModel.getRandomLibraryItemForCurrentCategory()
+                                    if (randomItem != null) {
+                                        navigator.push(MangaRoute(randomItem.libraryManga.manga.id))
+                                    } else {
+                                        snackbarHostState.showSnackbar(
+                                            context.stringResource(MR.strings.information_no_entries_found),
+                                        )
+                                    }
+                                }
+                            },
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_view_archive),
+                            onClick = { navigator.push(ArchiveRoute) },
+                        ),
+                        AppBar.OverflowAction(
+                            title = stringResource(MR.strings.action_scan_duplicates),
+                            onClick = { navigator.push(DuplicateScanRoute) },
+                        ),
+                    )
+                    DynamicAppBarActions(appBarActions)
+                },
                 scrollBehavior = scrollBehavior,
             )
         },
@@ -149,10 +152,8 @@ fun LibraryTab() {
             FloatingNavigationDock(
                 currentRoute = TopLevelRoute.Library,
                 onDestinationClick = { route ->
-                    navigator.push(route.route)
+                    navigator.push(route)
                 },
-                updateBadgeCount = state.updatesCount,
-                historyBadgeCount = state.historyCount,
             )
             LibraryBottomActionMenu(
                 visible = state.selectionMode,
