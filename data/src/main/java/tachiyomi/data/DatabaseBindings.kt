@@ -91,7 +91,7 @@ object DatabaseBindings {
             update_errorsAdapter = Update_errors.Adapter(
                 failed_atAdapter = InstantColumnAdapter,
             ),
-            source_healthAdapter = Source_health.Adapter(
+            sourceHealthAdapter = SourceHealth.Adapter(
                 last_success_atAdapter = InstantColumnAdapter,
                 last_failure_atAdapter = InstantColumnAdapter,
                 last_checked_atAdapter = InstantColumnAdapter,
