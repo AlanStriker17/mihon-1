@@ -44,6 +44,10 @@ Discover and read manga, webtoons, comics, and more – easier than ever on your
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
+### Development log
+
+Development notes live in [DEVLOG.md](./DEVLOG.md). The repository rule in `.kilo/rules/devlog.md` keeps that log current.
+
 Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
 
 
