@@ -93,9 +93,6 @@ data class SourcePreferencesRoute(val sourceId: Long) : NavKey
 data object SourceRequestInspectorRoute : NavKey
 
 @Serializable
-data object SourceToolsRoute : NavKey
-
-@Serializable
 data object CategoryRoute : NavKey
 
 @Serializable
