@@ -15,6 +15,8 @@ import eu.kanade.tachiyomi.util.system.LocaleHelper
 import tachiyomi.domain.source.model.Source
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.util.secondaryItemAlpha
+import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.i18n.MR
 
 @Composable
 fun BaseSourceItem(
@@ -65,5 +67,12 @@ private val defaultContent: @Composable RowScope.(Source, String?) -> Unit = { s
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        Text(
+            modifier = Modifier.secondaryItemAlpha(),
+            text = stringResource(if (source.isStub) MR.strings.source_status_unavailable else MR.strings.source_status_ready),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

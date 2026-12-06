@@ -1242,4 +1242,6 @@
     <string name="source_request_inspector_clear_title">Clear request log?</string>
     <string name="source_request_inspector_clear_message">All logged requests will be removed.</string>
     <string name="source_request_inspector_clear_confirm">Clear</string>
+    <string name="source_status_ready">Ready</string>
+    <string name="source_status_unavailable">Unavailable</string>
 </resources>
