@@ -1,12 +1,14 @@
 package tachiyomi.data.source
 
 import dev.zacsweers.metro.AppScope
+import mihon.core.metro.AppCoroutineScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.source.Source
 import eu.kanade.tachiyomi.source.model.FilterList
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import tachiyomi.data.Database
@@ -17,6 +19,7 @@ import tachiyomi.domain.source.model.StubSource
 import tachiyomi.domain.source.repository.SourcePagingSource
 import tachiyomi.domain.source.repository.SourceRepository
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.sourcehealth.repository.SourceHealthRepository
 import tachiyomi.domain.source.model.Source as DomainSource
 
 @Inject
@@ -26,6 +29,8 @@ class SourceRepositoryImpl(
     private val sourceManager: SourceManager,
     private val database: Database,
     private val networkToLocalManga: NetworkToLocalManga,
+    private val sourceHealthRepository: SourceHealthRepository,
+    @AppCoroutineScope private val appScope: CoroutineScope,
 ) : SourceRepository {
 
     override fun getSources(): Flow<List<DomainSource>> {
@@ -85,7 +90,7 @@ class SourceRepositoryImpl(
     }
 
     override fun getPopular(sourceId: Long): SourcePagingSource {
-        return SourcePopularPagingSource({ sourceManager.getOrStub(sourceId) }, networkToLocalManga)
+        return SourcePopularPagingSource({ sourceManager.getOrStub(sourceId) }, networkToLocalManga, sourceHealthRepository, appScope)
     }
 
     override fun getLatest(sourceId: Long): SourcePagingSource {

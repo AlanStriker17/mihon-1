@@ -7,9 +7,15 @@ import eu.kanade.tachiyomi.source.model.MangasPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineScope
 import mihon.domain.manga.model.toDomainManga
+import mihon.core.metro.AppCoroutineScope
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
+import tachiyomi.domain.sourcehealth.repository.SourceHealthRepository
+import tachiyomi.domain.source.model.StubSource
+import kotlin.time.Clock
 import tachiyomi.domain.source.repository.SourcePagingSource
 
 class SourceSearchPagingSource(
@@ -26,7 +32,9 @@ class SourceSearchPagingSource(
 class SourcePopularPagingSource(
     source: suspend () -> Source,
     networkToLocalManga: NetworkToLocalManga,
-) : BaseSourcePagingSource(source, networkToLocalManga) {
+    sourceHealthRepository: SourceHealthRepository? = null,
+    appScope: CoroutineScope? = null,
+) : BaseSourcePagingSource(source, networkToLocalManga, sourceHealthRepository, true, appScope) {
     override suspend fun requestNextPage(source: Source, currentPage: Int): MangasPage {
         return source.getPopularManga(currentPage)
     }
@@ -44,6 +52,9 @@ class SourceLatestPagingSource(
 abstract class BaseSourcePagingSource(
     private val source: suspend () -> Source,
     private val networkToLocalManga: NetworkToLocalManga,
+    private val sourceHealthRepository: SourceHealthRepository? = null,
+    private val recordHealth: Boolean = false,
+    private val appScope: CoroutineScope? = null,
 ) : SourcePagingSource() {
 
     private val seenManga = hashSetOf<String>()
@@ -53,16 +64,27 @@ abstract class BaseSourcePagingSource(
     override suspend fun load(params: LoadParams<Long>): LoadResult<Long, Manga> {
         val page = params.key ?: 1
 
+        var source: Source? = null
+
         return try {
-            val source = source()
-            val mangasPage = withContext(Dispatchers.IO) {
-                requestNextPage(source, page.toInt())
-                    .takeIf { it.mangas.isNotEmpty() }
-                    ?: throw NoResultsException()
+            source = source()
+            val remotePage = withContext(Dispatchers.IO) {
+                requestNextPage(source!!, page.toInt())
             }
 
+            if (recordHealth && params.key == null && source !is StubSource) {
+                appScope?.launch(Dispatchers.IO) {
+                    try {
+                        sourceHealthRepository?.recordSuccess(source!!.id, Clock.System.now())
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+
+            val mangasPage = remotePage.takeIf { it.mangas.isNotEmpty() } ?: throw NoResultsException()
+
             val manga = mangasPage.mangas
-                .map { it.toDomainManga(source.id) }
+                .map { it.toDomainManga(source!!.id) }
                 .filter { seenManga.add(it.url) }
                 .let { networkToLocalManga(it) }
 
@@ -74,6 +96,19 @@ abstract class BaseSourcePagingSource(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            val failedSource = source
+            if (recordHealth && params.key == null && failedSource != null && failedSource !is StubSource) {
+                appScope?.launch(Dispatchers.IO) {
+                    try {
+                        sourceHealthRepository?.recordFailure(
+                            failedSource.id,
+                            Clock.System.now(),
+                            e::class.simpleName ?: "Unknown error",
+                        )
+                    } catch (_: Exception) {
+                    }
+                }
+            }
             LoadResult.Error(e)
         }
     }
