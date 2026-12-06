@@ -17,7 +17,7 @@ class SourceHealthRepositoryImpl(
 ) : SourceHealthRepository {
 
     override suspend fun get(sourceId: Long): DomainSourceHealth? {
-        return database.sourceHealthQueries.getBySourceId(sourceId).executeAsOneOrNull()?.let { record ->
+        return database.source_healthQueries.getBySourceId(sourceId).executeAsOneOrNull()?.let { record ->
             DomainSourceHealth(
                 sourceId = record.source_id,
                 lastSuccessAt = record.last_success_at,
@@ -30,7 +30,7 @@ class SourceHealthRepositoryImpl(
     }
 
     override suspend fun upsert(record: DomainSourceHealth) {
-        database.sourceHealthQueries.upsert(
+        database.source_healthQueries.upsert(
             sourceId = record.sourceId,
             lastSuccessAt = record.lastSuccessAt,
             lastFailureAt = record.lastFailureAt,
@@ -41,6 +41,6 @@ class SourceHealthRepositoryImpl(
     }
 
     override suspend fun delete(sourceId: Long) {
-        database.sourceHealthQueries.deleteBySourceId(sourceId)
+        database.source_healthQueries.deleteBySourceId(sourceId)
     }
 }
