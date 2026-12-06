@@ -93,6 +93,11 @@ data class SourcePreferencesRoute(val sourceId: Long) : NavKey
 data object SourceRequestInspectorRoute : NavKey
 
 @Serializable
+data class SourceHealthRoute(
+    val sourceId: Long,
+) : NavKey
+
+@Serializable
 data object CategoryRoute : NavKey
 
 @Serializable

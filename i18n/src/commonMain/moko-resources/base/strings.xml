@@ -1244,4 +1244,18 @@
     <string name="source_request_inspector_clear_confirm">Clear</string>
     <string name="source_status_ready">Ready</string>
     <string name="source_status_unavailable">Unavailable</string>
+
+    <!-- Source health -->
+    <string name="label_source_health">Source health</string>
+    <string name="action_view_health">View health</string>
+    <string name="source_health_title">Source health</string>
+    <string name="source_health_last_success">Last success: %s</string>
+    <string name="source_health_last_failure">Last failure: %s</string>
+    <string name="source_health_last_error">Last error: %s</string>
+    <string name="source_health_consecutive_failures">Consecutive failures: %d</string>
+    <string name="source_health_last_checked">Last checked: %s</string>
+    <string name="source_health_never">Never</string>
+    <string name="source_health_no_data">No health data recorded</string>
+    <string name="source_health_loading">Loading…</string>
+    <string name="source_health_error">Failed to load health data</string>
 </resources>

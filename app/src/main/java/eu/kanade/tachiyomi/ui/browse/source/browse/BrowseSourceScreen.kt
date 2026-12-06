@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -47,6 +48,7 @@ import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalAssistUrl
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
+import mihon.core.navigation.SourceHealthRoute
 import mihon.core.navigation.SourcePreferencesRoute
 import mihon.core.navigation.WebViewRoute
 import mihon.feature.migration.dialog.MigrateMangaDialog
@@ -98,6 +100,8 @@ fun BrowseSourceScreen(
         )
         return
     }
+
+    val sourceId = source.id
 
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
@@ -201,6 +205,11 @@ fun BrowseSourceScreen(
                                 Text(text = stringResource(MR.strings.action_filter))
                             },
                         )
+                    }
+                    TextButton(
+                        onClick = { navigator.push(SourceHealthRoute(sourceId)) },
+                    ) {
+                        Text(text = stringResource(MR.strings.label_source_health))
                     }
                 }
 

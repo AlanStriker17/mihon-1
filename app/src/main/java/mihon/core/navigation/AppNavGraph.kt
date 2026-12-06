@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.ui.browse.migration.search.MigrateSourceSearchScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourceRequestInspectorScreen
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterScreen
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreen
+import eu.kanade.tachiyomi.ui.browse.source.browse.SourceHealthScreen
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.category.CategoryScreen
 import eu.kanade.tachiyomi.ui.deeplink.DeepLinkScreen
@@ -135,6 +136,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SourceRequestInspectorRoute> {
         SourceRequestInspectorScreen()
+    }
+    entry<SourceHealthRoute> { route ->
+        SourceHealthScreen(route.sourceId)
     }
 
     entry<CategoryRoute> {
