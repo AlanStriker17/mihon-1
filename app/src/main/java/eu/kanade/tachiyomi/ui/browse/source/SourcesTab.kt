@@ -15,6 +15,7 @@ import mihon.core.navigation.BrowseSourceRoute
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.SourcesFilterRoute
+import mihon.core.navigation.SourceToolsRoute
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.TravelExplore
@@ -34,6 +35,11 @@ fun sourcesTab(): TabContent {
                 title = stringResource(MR.strings.action_global_search),
                 icon = MaterialSymbols.Rounded.TravelExplore,
                 onClick = { navigator.push(GlobalSearchRoute()) },
+            ),
+            AppBar.Action(
+                title = "Source Tools",
+                icon = MaterialSymbols.Rounded.TravelExplore,
+                onClick = { navigator.push(SourceToolsRoute) },
             ),
             AppBar.Action(
                 title = stringResource(MR.strings.action_filter),

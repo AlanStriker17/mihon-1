@@ -136,6 +136,9 @@ fun EntryProviderScope<NavKey>.appEntries() {
     entry<SourceRequestInspectorRoute> {
         SourceRequestInspectorScreen()
     }
+    entry<SourceToolsRoute> {
+        eu.kanade.tachiyomi.ui.browse.source.sourceToolsScreen()
+    }
 
     entry<CategoryRoute> {
         CategoryScreen()
