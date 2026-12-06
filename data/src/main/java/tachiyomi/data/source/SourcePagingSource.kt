@@ -95,6 +95,8 @@ abstract class BaseSourcePagingSource(
             )
         } catch (e: CancellationException) {
             throw e
+        } catch (e: NoResultsException) {
+            LoadResult.Error(e)
         } catch (e: Exception) {
             val failedSource = source
             if (recordHealth && params.key == null && failedSource != null && failedSource !is StubSource) {
