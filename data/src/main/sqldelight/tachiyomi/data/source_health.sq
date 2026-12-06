@@ -6,18 +6,20 @@ CREATE TABLE sourceHealth (
     last_failure_at INTEGER AS Instant,
     last_error_message TEXT,
     consecutive_failures INTEGER NOT NULL DEFAULT 0,
-    last_checked_at INTEGER AS Instant
+    last_checked_at INTEGER AS Instant,
+    failure_reason TEXT
 );
 
 upsert:
-INSERT INTO sourceHealth (source_id, last_success_at, last_failure_at, last_error_message, consecutive_failures, last_checked_at)
-VALUES (:sourceId, :lastSuccessAt, :lastFailureAt, :lastErrorMessage, :consecutiveFailures, :lastCheckedAt)
+INSERT INTO sourceHealth (source_id, last_success_at, last_failure_at, last_error_message, consecutive_failures, last_checked_at, failure_reason)
+VALUES (:sourceId, :lastSuccessAt, :lastFailureAt, :lastErrorMessage, :consecutiveFailures, :lastCheckedAt, :failureReason)
 ON CONFLICT(source_id) DO UPDATE SET
     last_success_at = excluded.last_success_at,
     last_failure_at = excluded.last_failure_at,
     last_error_message = excluded.last_error_message,
     consecutive_failures = excluded.consecutive_failures,
-    last_checked_at = excluded.last_checked_at;
+    last_checked_at = excluded.last_checked_at,
+    failure_reason = excluded.failure_reason;
 
 getBySourceId:
 SELECT *

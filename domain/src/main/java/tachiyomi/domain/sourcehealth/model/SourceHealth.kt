@@ -9,4 +9,5 @@ data class SourceHealth(
     val lastErrorMessage: String? = null,
     val consecutiveFailures: Long = 0,
     val lastCheckedAt: Instant? = null,
+    val failureReason: SourceFailureReason? = null,
 )

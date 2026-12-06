@@ -1258,4 +1258,9 @@
     <string name="source_health_no_data">No health data recorded</string>
     <string name="source_health_loading">Loading…</string>
     <string name="source_health_error">Failed to load health data</string>
+    <string name="source_health_failure_reason">Failure reason: %s</string>
+    <string name="source_health_failure_reason_network_unavailable">Network unavailable</string>
+    <string name="source_health_failure_reason_server_error">Server error</string>
+    <string name="source_health_failure_reason_blocked_or_verification_required">Blocked or verification required</string>
+    <string name="source_health_failure_reason_unknown">Unknown</string>
 </resources>

@@ -7,6 +7,7 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.time.Instant
 import tachiyomi.data.Database
 import tachiyomi.data.SourceHealth as DataSourceHealth
+import tachiyomi.domain.sourcehealth.model.SourceFailureReason
 import tachiyomi.domain.sourcehealth.model.SourceHealth as DomainSourceHealth
 import tachiyomi.domain.sourcehealth.repository.SourceHealthRepository
 
@@ -26,6 +27,7 @@ class SourceHealthRepositoryImpl(
                 lastErrorMessage = record.last_error_message,
                 consecutiveFailures = record.consecutive_failures,
                 lastCheckedAt = record.last_checked_at,
+                failureReason = record.failure_reason?.let(SourceFailureReason::fromCode),
             )
         }
     }
@@ -38,6 +40,7 @@ class SourceHealthRepositoryImpl(
             lastErrorMessage = record.lastErrorMessage,
             consecutiveFailures = record.consecutiveFailures,
             lastCheckedAt = record.lastCheckedAt,
+            failureReason = record.failureReason?.code,
         )
     }
 
@@ -53,13 +56,14 @@ class SourceHealthRepositoryImpl(
                 lastSuccessAt = checkedAt,
                 lastFailureAt = existing?.last_failure_at,
                 lastErrorMessage = null,
+                failureReason = null,
                 consecutiveFailures = 0,
                 lastCheckedAt = checkedAt,
             )
         }
     }
 
-    override suspend fun recordFailure(sourceId: Long, checkedAt: Instant, errorMessage: String?) {
+    override suspend fun recordFailure(sourceId: Long, checkedAt: Instant, errorMessage: String?, failureReason: SourceFailureReason?) {
         database.transaction {
             val existing = database.source_healthQueries.getBySourceId(sourceId).executeAsOneOrNull()
             database.source_healthQueries.upsert(
@@ -67,6 +71,7 @@ class SourceHealthRepositoryImpl(
                 lastSuccessAt = existing?.last_success_at,
                 lastFailureAt = checkedAt,
                 lastErrorMessage = errorMessage,
+                failureReason = failureReason?.code,
                 consecutiveFailures = (existing?.consecutive_failures ?: 0) + 1,
                 lastCheckedAt = checkedAt,
             )

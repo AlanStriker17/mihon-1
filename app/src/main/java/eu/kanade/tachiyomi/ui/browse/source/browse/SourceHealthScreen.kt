@@ -25,6 +25,7 @@ import mihon.app.di.appGraph
 import eu.kanade.tachiyomi.util.lang.toTimestampString
 import kotlin.time.Instant
 import java.util.Locale
+import tachiyomi.domain.sourcehealth.model.SourceFailureReason
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
@@ -139,6 +140,19 @@ fun SourceHealthScreen(sourceId: Long) {
                             ),
                             style = MaterialTheme.typography.bodyLarge,
                         )
+                        val failureLabel = when (health.failureReason) {
+                            SourceFailureReason.NETWORK_UNAVAILABLE -> stringResource(MR.strings.source_health_failure_reason_network_unavailable)
+                            SourceFailureReason.SERVER_ERROR -> stringResource(MR.strings.source_health_failure_reason_server_error)
+                            SourceFailureReason.BLOCKED_OR_VERIFICATION_REQUIRED -> stringResource(MR.strings.source_health_failure_reason_blocked_or_verification_required)
+                            SourceFailureReason.UNKNOWN -> stringResource(MR.strings.source_health_failure_reason_unknown)
+                            null -> null
+                        }
+                        if (failureLabel != null) {
+                            Text(
+                                text = stringResource(MR.strings.source_health_failure_reason, failureLabel),
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                        }
                     }
                 }
             }

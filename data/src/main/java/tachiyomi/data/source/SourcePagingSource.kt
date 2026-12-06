@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import mihon.domain.manga.model.toDomainManga
 import mihon.core.metro.AppCoroutineScope
+import tachiyomi.data.sourcehealth.SourceFailureClassifier
 import tachiyomi.domain.manga.interactor.NetworkToLocalManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.sourcehealth.repository.SourceHealthRepository
@@ -106,6 +107,7 @@ abstract class BaseSourcePagingSource(
                             failedSource.id,
                             Clock.System.now(),
                             e::class.simpleName ?: "Unknown error",
+                            SourceFailureClassifier.classify(e),
                         )
                     } catch (_: Exception) {
                     }
@@ -114,6 +116,7 @@ abstract class BaseSourcePagingSource(
             LoadResult.Error(e)
         }
     }
+
 
     override fun getRefreshKey(state: PagingState<Long, Manga>): Long? {
         return state.anchorPosition?.let { anchorPosition ->

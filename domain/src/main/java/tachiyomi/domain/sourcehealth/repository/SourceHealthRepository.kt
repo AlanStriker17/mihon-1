@@ -1,6 +1,7 @@
 package tachiyomi.domain.sourcehealth.repository
 
 import kotlin.time.Instant
+import tachiyomi.domain.sourcehealth.model.SourceFailureReason
 import tachiyomi.domain.sourcehealth.model.SourceHealth
 
 interface SourceHealthRepository {
@@ -13,5 +14,5 @@ interface SourceHealthRepository {
 
     suspend fun recordSuccess(sourceId: Long, checkedAt: Instant)
 
-    suspend fun recordFailure(sourceId: Long, checkedAt: Instant, errorMessage: String?)
+    suspend fun recordFailure(sourceId: Long, checkedAt: Instant, errorMessage: String?, failureReason: SourceFailureReason?)
 }
