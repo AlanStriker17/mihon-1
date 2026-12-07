@@ -32,14 +32,14 @@ class SourceMirrorRepositoryImpl(
                 pkgName = key.pkgName,
                 sourceName = key.sourceName,
                 sourceLang = key.sourceLang,
-            ).execute()
+            )
         } else {
             database.source_mirrorQueries.upsert(
                 pkgName = key.pkgName,
                 sourceName = key.sourceName,
                 sourceLang = key.sourceLang,
                 mirrorUrl = mirrorUrl,
-            ).execute()
+            )
         }
     }
 
