@@ -19,7 +19,7 @@ class SourceMirrorRepositoryImpl(
 ) : SourceMirrorRepository {
 
     override suspend fun get(key: SourceMirrorKey): String? {
-        return database.sourceMirrorQueries.getByKey(
+        return database.source_mirrorQueries.getByKey(
             pkgName = key.pkgName,
             sourceName = key.sourceName,
             sourceLang = key.sourceLang,
@@ -28,13 +28,13 @@ class SourceMirrorRepositoryImpl(
 
     override suspend fun set(key: SourceMirrorKey, mirrorUrl: String?) {
         if (mirrorUrl == null) {
-            database.sourceMirrorQueries.deleteByKey(
+            database.source_mirrorQueries.deleteByKey(
                 pkgName = key.pkgName,
                 sourceName = key.sourceName,
                 sourceLang = key.sourceLang,
             ).execute()
         } else {
-            database.sourceMirrorQueries.upsert(
+            database.source_mirrorQueries.upsert(
                 pkgName = key.pkgName,
                 sourceName = key.sourceName,
                 sourceLang = key.sourceLang,
@@ -45,7 +45,7 @@ class SourceMirrorRepositoryImpl(
 
     override fun watch(key: SourceMirrorKey): Flow<String?> = flow {
         emit(
-            database.sourceMirrorQueries.getByKey(
+            database.source_mirrorQueries.getByKey(
                 pkgName = key.pkgName,
                 sourceName = key.sourceName,
                 sourceLang = key.sourceLang,
