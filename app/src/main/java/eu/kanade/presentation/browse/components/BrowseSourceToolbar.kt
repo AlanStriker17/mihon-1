@@ -35,6 +35,7 @@ fun BrowseSourceToolbar(
     onWebViewClick: () -> Unit,
     onHelpClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onMirrorClick: (() -> Unit)? = null,
     onSearch: (String) -> Unit,
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
@@ -88,6 +89,14 @@ fun BrowseSourceToolbar(
                             AppBar.OverflowAction(
                                 title = stringResource(MR.strings.action_settings),
                                 onClick = onSettingsClick,
+                            ),
+                        )
+                    }
+                    if (onMirrorClick != null) {
+                        add(
+                            AppBar.OverflowAction(
+                                title = stringResource(MR.strings.action_select_mirror),
+                                onClick = onMirrorClick,
                             ),
                         )
                     }

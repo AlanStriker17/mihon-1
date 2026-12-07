@@ -37,10 +37,12 @@ import eu.kanade.presentation.browse.BrowseSourceContent
 import eu.kanade.presentation.browse.MissingSourceScreen
 import eu.kanade.presentation.browse.components.BrowseSourceToolbar
 import eu.kanade.presentation.browse.components.RemoveMangaDialog
+import eu.kanade.presentation.browse.components.SourceMirrorDialog
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
 import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceViewModel.Listing
+import eu.kanade.tachiyomi.ui.browse.source.browse.SourceMirrorViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
@@ -77,6 +79,13 @@ fun BrowseSourceScreen(
             create(sourceId = sourceId, listingQuery = listingQuery)
         }
     val state by viewModel.state.collectAsState()
+
+    val mirrorViewModel =
+        assistedMetroViewModel<SourceMirrorViewModel, SourceMirrorViewModel.Factory> {
+            create(sourceId = sourceId)
+        }
+    val mirrorState by mirrorViewModel.state.collectAsState()
+    var showMirrorDialog by remember { mutableStateOf(false) }
 
     val navigator = LocalNavigator.current
     val setAssistUrl = LocalAssistUrl.current
@@ -142,6 +151,11 @@ fun BrowseSourceScreen(
                     onWebViewClick = onWebViewClick,
                     onHelpClick = onHelpClick,
                     onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
+                    onMirrorClick = if (mirrorState?.mirrors?.isNotEmpty() == true) {
+                        { showMirrorDialog = true }
+                    } else {
+                        null
+                    },
                     onSearch = viewModel::search,
                 )
 
@@ -296,6 +310,15 @@ fun BrowseSourceScreen(
             )
         }
         else -> {}
+    }
+
+    if (mirrorState != null && showMirrorDialog) {
+        SourceMirrorDialog(
+            state = mirrorState,
+            onSelect = mirrorViewModel::select,
+            onDismiss = { showMirrorDialog = false },
+            onAcknowledgeStale = mirrorViewModel::acknowledgeStale,
+        )
     }
 
     ResultEffect<BrowseSearchEvent> {

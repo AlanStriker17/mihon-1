@@ -1263,4 +1263,9 @@
     <string name="source_health_failure_reason_server_error">Server error</string>
     <string name="source_health_failure_reason_blocked_or_verification_required">Blocked or verification required</string>
     <string name="source_health_failure_reason_unknown">Unknown</string>
+    <string name="action_select_mirror">Select mirror</string>
+    <string name="source_mirror_title">Source mirror</string>
+    <string name="source_mirror_primary">Primary: %s</string>
+    <string name="source_mirror_select">Select</string>
+    <string name="source_mirror_stale">The selected mirror is no longer available. The primary source will be used until you select again.</string>
 </resources>

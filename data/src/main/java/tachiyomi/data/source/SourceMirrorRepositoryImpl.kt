@@ -1,0 +1,55 @@
+package tachiyomi.data.source
+
+import dev.zacsweers.metro.AppScope
+import dev.zacsweers.metro.ContributesBinding
+import dev.zacsweers.metro.Inject
+import dev.zacsweers.metro.SingleIn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import tachiyomi.data.Database
+import tachiyomi.data.SourceMirror as DataSourceMirror
+import tachiyomi.domain.source.model.SourceMirrorKey
+import tachiyomi.domain.source.repository.SourceMirrorRepository
+
+@Inject
+@SingleIn(AppScope::class)
+@ContributesBinding(AppScope::class)
+class SourceMirrorRepositoryImpl(
+    private val database: Database,
+) : SourceMirrorRepository {
+
+    override suspend fun get(key: SourceMirrorKey): String? {
+        return database.sourceMirrorQueries.getByKey(
+            pkgName = key.pkgName,
+            sourceName = key.sourceName,
+            sourceLang = key.sourceLang,
+        ).executeAsOneOrNull()?.mirror_url
+    }
+
+    override suspend fun set(key: SourceMirrorKey, mirrorUrl: String?) {
+        if (mirrorUrl == null) {
+            database.sourceMirrorQueries.deleteByKey(
+                pkgName = key.pkgName,
+                sourceName = key.sourceName,
+                sourceLang = key.sourceLang,
+            ).execute()
+        } else {
+            database.sourceMirrorQueries.upsert(
+                pkgName = key.pkgName,
+                sourceName = key.sourceName,
+                sourceLang = key.sourceLang,
+                mirrorUrl = mirrorUrl,
+            ).execute()
+        }
+    }
+
+    override fun watch(key: SourceMirrorKey): Flow<String?> = flow {
+        emit(
+            database.sourceMirrorQueries.getByKey(
+                pkgName = key.pkgName,
+                sourceName = key.sourceName,
+                sourceLang = key.sourceLang,
+            ).executeAsOneOrNull()?.mirror_url,
+        )
+    }
+}

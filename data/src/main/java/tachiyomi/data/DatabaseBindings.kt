@@ -21,6 +21,7 @@ import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import mihon.data.database.DatabaseRepositoryImpl
+import tachiyomi.data.SourceMirror
 
 @ContributesTo(AppScope::class)
 @BindingContainer
@@ -96,6 +97,7 @@ object DatabaseBindings {
                 last_failure_atAdapter = InstantColumnAdapter,
                 last_checked_atAdapter = InstantColumnAdapter,
             ),
+            sourceMirrorAdapter = SourceMirror.Adapter(),
         )
     }
 }

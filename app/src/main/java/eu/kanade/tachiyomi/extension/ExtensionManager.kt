@@ -9,6 +9,7 @@ import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.api.ExtensionUpdateNotifier
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
+import tachiyomi.domain.source.interactor.GetSourceMirrors
 import eu.kanade.tachiyomi.extension.util.ExtensionInstallReceiver
 import eu.kanade.tachiyomi.extension.util.ExtensionInstaller
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
@@ -141,6 +142,20 @@ class ExtensionManager(
             }
                 ?.pkgName
         }
+    }
+
+    suspend fun getSourceMirrorInfo(sourceId: Long): GetSourceMirrors.ExtensionMirrorData? {
+        val extension = getLoadedExtensions().find { it.sources.any { it.id == sourceId } } ?: return null
+        val listing = extension.findListing(availableExtensionListFlow.value) ?: return null
+        val source = extension.sources.find { it.id == sourceId } ?: return null
+        val availableSource = listing.sources.find { it.id == sourceId }
+        val mirrorUrls = availableSource?.mirrorUrls ?: emptyList()
+        return GetSourceMirrors.ExtensionMirrorData(
+            pkgName = extension.pkgName,
+            sourceName = source.name,
+            sourceLang = source.lang,
+            mirrorUrls = mirrorUrls,
+        )
     }
 
     private var availableExtensionsSourcesData: Map<Long, StubSource> = emptyMap()

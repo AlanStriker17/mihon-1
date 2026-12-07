@@ -1,0 +1,21 @@
+CREATE TABLE sourceMirror (
+    pkg_name TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    source_lang TEXT NOT NULL,
+    mirror_url TEXT,
+    PRIMARY KEY (pkg_name, source_name, source_lang)
+);
+
+upsert:
+INSERT INTO sourceMirror (pkg_name, source_name, source_lang, mirror_url)
+VALUES (:pkgName, :sourceName, :sourceLang, :mirrorUrl)
+ON CONFLICT(pkg_name, source_name, source_lang) DO UPDATE SET
+    mirror_url = excluded.mirror_url;
+
+getByKey:
+SELECT mirror_url FROM sourceMirror
+WHERE pkg_name = :pkgName AND source_name = :sourceName AND source_lang = :sourceLang;
+
+deleteByKey:
+DELETE FROM sourceMirror
+WHERE pkg_name = :pkgName AND source_name = :sourceName AND source_lang = :sourceLang;

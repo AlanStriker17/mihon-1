@@ -68,6 +68,7 @@ sealed interface Extension {
             val lang: String,
             val name: String,
             val baseUrl: String,
+            val mirrorUrls: List<String> = emptyList(),
         ) {
             fun toStubSource(): StubSource {
                 return StubSource(

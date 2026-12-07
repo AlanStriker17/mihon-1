@@ -1,0 +1,7 @@
+CREATE TABLE sourceMirror (
+    pkg_name TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    source_lang TEXT NOT NULL,
+    mirror_url TEXT,
+    PRIMARY KEY (pkg_name, source_name, source_lang)
+);
