@@ -758,4 +758,9 @@
     <string name="action_revert_to_default">Врати на подразумевано</string>
     <string name="action_add_anyway">Dodati svejedno</string>
     <string name="label_upcoming">Predstojeći</string>
+    <string name="action_select_mirror">Select mirror</string>
+    <string name="source_mirror_title">Source mirror</string>
+    <string name="source_mirror_primary">Primary: %s</string>
+    <string name="source_mirror_select">Select</string>
+    <string name="source_mirror_stale">The selected mirror is no longer available. The primary source will be used until you select again.</string>
 </resources>

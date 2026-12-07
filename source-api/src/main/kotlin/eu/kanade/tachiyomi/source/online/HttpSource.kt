@@ -41,6 +41,25 @@ abstract class HttpSource : CatalogueSource {
     abstract val baseUrl: String
 
     /**
+     * Manual per-source URL override supplied by the app. Null when no override is active.
+     * Set by the app through source-api after extensions are loaded; never mutated by the
+     * extension itself.
+     */
+    open var overrideBaseUrl: String? = null
+
+    /**
+     * Effective base URL used to build requests.
+     * Returns [overrideBaseUrl] when non-null, otherwise [baseUrl].
+     * Extensions with custom request logic may override to incorporate [overrideBaseUrl].
+     */
+    open fun effectiveBaseUrl(): String = overrideBaseUrl ?: baseUrl
+
+    /**
+     * Builds a request URL by appending [path] to [effectiveBaseUrl].
+     */
+    protected fun url(path: String): String = effectiveBaseUrl() + path
+
+    /**
      * Returns the base (home) URL of the website as a string.
      *
      * This is typically the root address that serves as the main entry point
@@ -264,7 +283,7 @@ abstract class HttpSource : CatalogueSource {
             "Source developers should make their own implementation according to their needs.",
     )
     open fun mangaDetailsRequest(manga: SManga): Request {
-        return GET(baseUrl + manga.url, headers)
+        return GET(effectiveBaseUrl() + manga.url, headers)
     }
 
     /**
@@ -305,7 +324,7 @@ abstract class HttpSource : CatalogueSource {
             "Source developers should make their own implementation according to their needs.",
     )
     protected open fun chapterListRequest(manga: SManga): Request {
-        return GET(baseUrl + manga.url, headers)
+        return GET(effectiveBaseUrl() + manga.url, headers)
     }
 
     /**
@@ -345,7 +364,7 @@ abstract class HttpSource : CatalogueSource {
             "Source developers should make their own implementation according to their needs.",
     )
     protected open fun pageListRequest(chapter: SChapter): Request {
-        return GET(baseUrl + chapter.url, headers)
+        return GET(effectiveBaseUrl() + chapter.url, headers)
     }
 
     /**

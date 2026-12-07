@@ -7,6 +7,7 @@ data class UpdateErrorWithManga(
     val mangaId: Long,
     val sourceId: Long,
     val category: UpdateErrorCategory,
+    val errorBucket: UpdateErrorBucket?,
     val message: String,
     val failedAt: Instant,
     val title: String,

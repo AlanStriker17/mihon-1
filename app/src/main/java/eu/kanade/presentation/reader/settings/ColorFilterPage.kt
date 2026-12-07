@@ -1,6 +1,7 @@
 package eu.kanade.presentation.reader.settings
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -113,6 +114,45 @@ internal fun ColumnScope.ColorFilterPage(viewModel: ReaderSettingsViewModel) {
             }
         }
     }
+
+    val colorTemperature by viewModel.preferences.colorTemperature.collectAsState()
+    CheckboxItem(
+        label = stringResource(MR.strings.pref_color_temperature),
+        checked = colorTemperature != 0,
+        onClick = { viewModel.preferences.colorTemperature.set(if (colorTemperature != 0) 0 else 50) },
+    )
+    if (colorTemperature != 0) {
+        SliderItem(
+            value = colorTemperature,
+            valueRange = -100..100,
+            steps = 0,
+            label = stringResource(MR.strings.pref_color_temperature),
+            onChange = { viewModel.preferences.colorTemperature.set(it) },
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
+
+    val colorContrast by viewModel.preferences.colorContrast.collectAsState()
+    CheckboxItem(
+        label = stringResource(MR.strings.pref_color_contrast),
+        checked = colorContrast != 100,
+        onClick = { viewModel.preferences.colorContrast.set(if (colorContrast != 100) 100 else 150) },
+    )
+    if (colorContrast != 100) {
+        SliderItem(
+            value = colorContrast,
+            valueRange = 0..200,
+            steps = 0,
+            label = stringResource(MR.strings.pref_color_contrast),
+            onChange = { viewModel.preferences.colorContrast.set(it) },
+            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        )
+    }
+
+    CheckboxItem(
+        label = stringResource(MR.strings.pref_oled_black),
+        pref = viewModel.preferences.oledBlack,
+    )
 
     CheckboxItem(
         label = stringResource(MR.strings.pref_grayscale),

@@ -80,6 +80,9 @@ class ReaderSettingsViewModel(
         preferences.readWithVolumeKeysInverted,
         preferences.alwaysShowChapterTransition,
         preferences.showNavigationOverlayOnStart,
+        preferences.colorTemperature,
+        preferences.colorContrast,
+        preferences.oledBlack,
     ) {
         GeneralSettings(
             theme = ReaderPreferences.ReaderTheme.fromValue(readerTheme.get()),
@@ -95,6 +98,9 @@ class ReaderSettingsViewModel(
             volumeKeysInverted = readWithVolumeKeysInverted.get(),
             alwaysShowChapterTransition = alwaysShowChapterTransition.get(),
             navigationOverlayOnStart = showNavigationOverlayOnStart.get(),
+            colorTemperature = colorTemperature.get(),
+            colorContrast = colorContrast.get(),
+            oledBlack = oledBlack.get(),
         )
     }
 

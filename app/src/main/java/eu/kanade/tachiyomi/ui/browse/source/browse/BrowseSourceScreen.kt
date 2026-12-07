@@ -5,14 +5,17 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -22,7 +25,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -32,6 +34,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.domain.ui.UiPreferences
@@ -61,6 +64,7 @@ import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
 import mihon.presentation.core.util.collectAsLazyPagingItems
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
 import tachiyomi.i18n.MR
@@ -87,7 +91,7 @@ fun BrowseSourceScreen(
             create(sourceId = sourceId)
         }
     val mirrorState by mirrorViewModel.state.collectAsState()
-    var showMirrorDialog by remember { mutableStateOf(false) }
+    val showMirrorDialogState = remember { mutableStateOf(false) }
 
     val navigator = LocalNavigator.current
     val setAssistUrl = LocalAssistUrl.current
@@ -119,6 +123,23 @@ fun BrowseSourceScreen(
     val hapticEnabled = LocalContext.current.appGraph.uiPreferences.themeHapticFeedback.get()
     val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
+
+    val customUrlState = remember(mirrorState?.selectedUrl) {
+        mutableStateOf(mirrorState?.selectedUrl ?: "")
+    }
+
+    val customUrlErrorState = remember { mutableStateOf(false) }
+
+    val isValidCustomUrl = customUrlState.value.isBlank() || customUrlState.value.toHttpUrl()?.scheme in listOf("http", "https")
+
+    fun saveCustomUrl() {
+        if (isValidCustomUrl) {
+            customUrlErrorState.value = false
+            mirrorViewModel.select(customUrlState.value.takeIf { it.isNotBlank() })
+        } else {
+            customUrlErrorState.value = true
+        }
+    }
 
     val onHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) }
     val onWebViewClick = f@{
@@ -154,7 +175,7 @@ fun BrowseSourceScreen(
                     onHelpClick = onHelpClick,
                     onSettingsClick = { navigator.push(SourcePreferencesRoute(sourceId)) },
                     onMirrorClick = if (mirrorState?.mirrors?.isNotEmpty() == true) {
-                        { showMirrorDialog = true }
+                        { showMirrorDialogState.value = true }
                     } else {
                         null
                     },
@@ -226,6 +247,50 @@ fun BrowseSourceScreen(
                         onClick = { navigator.push(SourceHealthRoute(sourceId)) },
                     ) {
                         Text(text = stringResource(MR.strings.label_source_health))
+                    }
+                }
+
+                if (source is HttpSource) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                horizontal = MaterialTheme.padding.medium,
+                                vertical = MaterialTheme.padding.small,
+                            ),
+                    ) {
+                        Text(
+                            text = stringResource(MR.strings.custom_source_url),
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                        OutlinedTextField(
+                            value = customUrlState.value,
+                            onValueChange = { customUrlState.value = it },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                            isError = customUrlErrorState.value,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (customUrlErrorState.value) {
+                            Text(
+                                text = stringResource(MR.strings.custom_source_url_invalid),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = MaterialTheme.padding.extraSmall / 2),
+                            horizontalArrangement = Arrangement.End,
+                        ) {
+                            TextButton(
+                                onClick = ::saveCustomUrl,
+                                enabled = customUrlState.value != (mirrorState?.selectedUrl ?: "") && isValidCustomUrl,
+                            ) {
+                                Text(text = stringResource(MR.strings.action_ok))
+                            }
+                        }
                     }
                 }
 
@@ -315,11 +380,11 @@ fun BrowseSourceScreen(
     }
 
     val currentMirrorState = mirrorState
-    if (currentMirrorState != null && showMirrorDialog) {
+    if (currentMirrorState != null && showMirrorDialogState.value) {
         SourceMirrorDialog(
             state = currentMirrorState,
             onSelect = mirrorViewModel::select,
-            onDismiss = { showMirrorDialog = false },
+            onDismiss = { showMirrorDialogState.value = false },
             onAcknowledgeStale = mirrorViewModel::acknowledgeStale,
         )
     }

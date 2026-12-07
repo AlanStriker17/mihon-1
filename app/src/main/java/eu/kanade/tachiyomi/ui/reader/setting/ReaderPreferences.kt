@@ -167,6 +167,12 @@ class ReaderPreferences(
 
     val invertedColors: Preference<Boolean> = preferenceStore.getBoolean("pref_inverted_colors", false)
 
+    val colorTemperature: Preference<Int> = preferenceStore.getInt("pref_color_temperature", 0)
+
+    val colorContrast: Preference<Int> = preferenceStore.getInt("pref_color_contrast", 100)
+
+    val oledBlack: Preference<Boolean> = preferenceStore.getBoolean("pref_oled_black", false)
+
     // endregion
 
     // region Controls

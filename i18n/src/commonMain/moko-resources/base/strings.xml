@@ -61,6 +61,16 @@
     <string name="update_error_category_rate_limit">Rate limit</string>
     <string name="update_error_category_app_storage">App / storage</string>
     <string name="update_error_category_other">Other</string>
+    <string name="update_error_bucket_verification_required">Verification required</string>
+    <string name="update_error_bucket_verification_failed">Verification not completed</string>
+    <string name="update_error_bucket_http_client_error">Source request failed</string>
+    <string name="update_error_bucket_http_server_error">Source temporarily unavailable</string>
+    <string name="update_error_bucket_rate_limited">Source is rate-limiting requests</string>
+    <string name="update_error_bucket_network_error">Network or source unreachable</string>
+    <string name="update_error_bucket_parse_error">Source response could not be read</string>
+    <string name="update_error_bucket_empty_result">No update available</string>
+    <string name="update_error_bucket_source_unavailable">Source may be unavailable</string>
+    <string name="update_error_bucket_unknown">Update failed</string>
     <string name="update_errors_filter_all">All</string>
     <string name="update_errors_filter_cloudflare">Cloudflare</string>
     <string name="update_errors_filter_source">Source</string>
@@ -548,6 +558,9 @@
     <string name="pref_grayscale">Grayscale</string>
     <string name="pref_inverted_colors">Inverted</string>
     <string name="pref_custom_color_filter">Custom color filter</string>
+    <string name="pref_color_temperature">Color temperature</string>
+    <string name="pref_color_contrast">Color contrast</string>
+    <string name="pref_oled_black">OLED black</string>
     <string name="pref_color_filter_mode">Color filter blend mode</string>
     <string name="filter_mode_overlay">Overlay</string>
     <string name="filter_mode_multiply">Multiply</string>
@@ -1268,4 +1281,6 @@
     <string name="source_mirror_primary">Primary: %s</string>
     <string name="source_mirror_select">Select</string>
     <string name="source_mirror_stale">The selected mirror is no longer available. The primary source will be used until you select again.</string>
+    <string name="custom_source_url">Custom source URL</string>
+    <string name="custom_source_url_invalid">Enter a valid http or https URL</string>
 </resources>

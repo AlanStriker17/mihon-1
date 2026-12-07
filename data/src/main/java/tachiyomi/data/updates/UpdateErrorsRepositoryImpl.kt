@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import tachiyomi.data.Database
 import tachiyomi.data.subscribeToList
 import tachiyomi.data.subscribeToOne
+import tachiyomi.domain.updates.model.UpdateErrorBucket
 import tachiyomi.domain.updates.model.UpdateErrorCategory
+import tachiyomi.domain.updates.model.toLegacyBucket
 import tachiyomi.domain.updates.model.UpdateErrorWithManga
 import tachiyomi.domain.updates.repository.UpdateErrorsRepository
 import kotlin.time.Instant
@@ -54,6 +56,7 @@ class UpdateErrorsRepositoryImpl(
         category: UpdateErrorCategory,
         message: String,
         failedAt: Instant,
+        bucket: UpdateErrorBucket?,
     ) {
         database.updateErrorQueries.insert(
             mangaId = mangaId,
@@ -61,6 +64,7 @@ class UpdateErrorsRepositoryImpl(
             category = category.ordinal.toLong(),
             message = message,
             failedAt = failedAt,
+            errorBucket = bucket?.name,
         )
     }
 
@@ -69,17 +73,20 @@ class UpdateErrorsRepositoryImpl(
         mangaId: Long,
         sourceId: Long,
         category: Long,
+        errorBucket: String?,
         message: String,
         failedAt: Instant,
         title: String,
         coverUrl: String?,
         coverLastModified: Instant?,
     ): UpdateErrorWithManga {
+        val storedBucket = errorBucket?.let { UpdateErrorBucket.valueOf(it) }
         return UpdateErrorWithManga(
             id = id,
             mangaId = mangaId,
             sourceId = sourceId,
             category = UpdateErrorCategory.entries[category.toInt()],
+            errorBucket = storedBucket ?: UpdateErrorCategory.entries[category.toInt()].toLegacyBucket(),
             message = message,
             failedAt = failedAt,
             title = title,

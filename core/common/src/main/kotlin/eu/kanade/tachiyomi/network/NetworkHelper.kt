@@ -5,6 +5,7 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
+import eu.kanade.tachiyomi.network.interceptor.RetryAfterInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import kotlinx.coroutines.CoroutineScope
@@ -26,6 +27,8 @@ class NetworkHelper(
 ) {
 
     val cookieJar = AndroidCookieJar()
+    val verificationGate = VerificationGate(context, scope, cookieJar)
+    val retryAfterHolder = RetryAfterHolder()
 
     private fun clientBuilder(): OkHttpClient.Builder = run {
         val builder = OkHttpClient.Builder()
@@ -42,6 +45,7 @@ class NetworkHelper(
             .addInterceptor(UncaughtExceptionInterceptor())
             .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
             .addInterceptor(SourceRequestInspectorInterceptor(sourceRequestInspector, preferences))
+            .addInterceptor(RetryAfterInterceptor(retryAfterHolder))
 
         if (preferences.verboseLogging.get()) {
             val httpLoggingInterceptor = HttpLoggingInterceptor().apply {
@@ -74,7 +78,7 @@ class NetworkHelper(
     val client: OkHttpClient by lazy {
         clientBuilder()
             .addInterceptor(
-                CloudflareInterceptor(context, cookieJar, scope, ::defaultUserAgentProvider),
+                CloudflareInterceptor(context, cookieJar, scope, ::defaultUserAgentProvider, verificationGate),
             )
             .build()
     }

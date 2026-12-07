@@ -12,11 +12,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import mihon.core.metro.AppCoroutineScope
 import tachiyomi.domain.source.model.StubSource
+import tachiyomi.domain.source.model.SourceMirrorKey
+import tachiyomi.domain.source.repository.SourceMirrorRepository
 import tachiyomi.domain.source.repository.StubSourceRepository
 import tachiyomi.domain.source.service.SourceManager
 import tachiyomi.source.local.LocalSource
@@ -29,6 +32,7 @@ class AndroidSourceManager(
     @AppCoroutineScope private val scope: CoroutineScope,
     private val extensionManager: ExtensionManager,
     private val sourceRepository: StubSourceRepository,
+    private val sourceMirrorRepository: SourceMirrorRepository,
     private val localSource: LocalSource,
     private val downloadManager: Lazy<DownloadManager>,
 ) : SourceManager {
@@ -47,18 +51,26 @@ class AndroidSourceManager(
     init {
         scope.launch {
             extensionManager.loadedExtensionsFlow
-                .collectLatest { extensions ->
-                    val mutableMap = ConcurrentHashMap<Long, Source>(
-                        mapOf(LocalSource.ID to localSource),
-                    )
-                    extensions.forEach { extension ->
-                        extension.sources.forEach {
-                            mutableMap[it.id] = it
-                            registerStubSource(StubSource.from(it))
+                .flatMapLatest { extensions ->
+                    flow {
+                        val mutableMap = ConcurrentHashMap<Long, Source>(
+                            mapOf(LocalSource.ID to localSource),
+                        )
+                        extensions.forEach { extension ->
+                            extension.sources.forEach {
+                                mutableMap[it.id] = it
+                                registerStubSource(StubSource.from(it))
+                                if (it is HttpSource) {
+                                    val key = SourceMirrorKey(extension.pkgName, it.name, it.lang)
+                                    val mirrorUrl = sourceMirrorRepository.get(key)
+                                    it.overrideBaseUrl = mirrorUrl
+                                }
+                            }
                         }
+                        emit(mutableMap)
                     }
-                    sourcesMapFlow.value = mutableMap
                 }
+                .collect { sourcesMapFlow.value = it }
         }
 
         scope.launch {

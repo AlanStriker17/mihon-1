@@ -1,0 +1,1 @@
+ALTER TABLE update_errors ADD COLUMN error_bucket TEXT;

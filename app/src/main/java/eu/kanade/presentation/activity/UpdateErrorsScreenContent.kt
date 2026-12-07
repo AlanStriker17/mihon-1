@@ -36,6 +36,7 @@ import mihon.feature.activity.UpdateErrorsViewModel
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
+import tachiyomi.domain.updates.model.UpdateErrorBucket
 import tachiyomi.domain.updates.model.UpdateErrorCategory
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
@@ -239,13 +240,19 @@ private fun ErrorRow(
     }
 }
 
-private val UpdateErrorsViewModel.ErrorFilter.titleRes: StringResource
+private val UpdateErrorBucket.titleRes: StringResource
     get() = when (this) {
-        UpdateErrorsViewModel.ErrorFilter.ALL -> MR.strings.update_errors_filter_all
-        UpdateErrorsViewModel.ErrorFilter.CLOUDFLARE -> MR.strings.update_errors_filter_cloudflare
-        UpdateErrorsViewModel.ErrorFilter.SOURCE -> MR.strings.update_errors_filter_source
-        UpdateErrorsViewModel.ErrorFilter.NETWORK -> MR.strings.update_errors_filter_network
-        UpdateErrorsViewModel.ErrorFilter.OTHER -> MR.strings.update_errors_filter_other
+        UpdateErrorBucket.NONE -> MR.strings.update_error_bucket_unknown
+        UpdateErrorBucket.CLOUDFLARE_VERIFICATION_REQUIRED -> MR.strings.update_error_bucket_verification_required
+        UpdateErrorBucket.CLOUDFLARE_VERIFICATION_FAILED -> MR.strings.update_error_bucket_verification_failed
+        UpdateErrorBucket.HTTP_CLIENT_ERROR -> MR.strings.update_error_bucket_http_client_error
+        UpdateErrorBucket.HTTP_SERVER_ERROR -> MR.strings.update_error_bucket_http_server_error
+        UpdateErrorBucket.RATE_LIMITED -> MR.strings.update_error_bucket_rate_limited
+        UpdateErrorBucket.NETWORK_ERROR -> MR.strings.update_error_bucket_network_error
+        UpdateErrorBucket.PARSE_ERROR -> MR.strings.update_error_bucket_parse_error
+        UpdateErrorBucket.EMPTY_RESULT -> MR.strings.update_error_bucket_empty_result
+        UpdateErrorBucket.SOURCE_UNAVAILABLE -> MR.strings.update_error_bucket_source_unavailable
+        UpdateErrorBucket.UNKNOWN -> MR.strings.update_error_bucket_unknown
     }
 
 private val UpdateErrorCategory.titleRes: StringResource

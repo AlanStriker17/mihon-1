@@ -6,13 +6,14 @@ CREATE TABLE update_errors(
     source_id INTEGER NOT NULL,
     category INTEGER NOT NULL,
     message TEXT NOT NULL,
-    failed_at INTEGER AS Instant NOT NULL
+    failed_at INTEGER AS Instant NOT NULL,
+    error_bucket TEXT
 );
 CREATE INDEX update_errors_failed_at_index ON update_errors(failed_at);
 
 insert:
-INSERT INTO update_errors(manga_id, source_id, category, message, failed_at)
-VALUES (:mangaId, :sourceId, :category, :message, :failedAt);
+INSERT INTO update_errors(manga_id, source_id, category, message, failed_at, error_bucket)
+VALUES (:mangaId, :sourceId, :category, :message, :failedAt, :errorBucket);
 
 deleteByMangaId:
 DELETE FROM update_errors WHERE manga_id = :mangaId;
@@ -29,6 +30,7 @@ SELECT
     update_errors.manga_id AS mangaId,
     update_errors.source_id AS sourceId,
     update_errors.category AS category,
+    update_errors.error_bucket AS errorBucket,
     update_errors.message AS message,
     update_errors.failed_at AS failedAt,
     manga.remote_title AS title,
@@ -45,6 +47,7 @@ SELECT
     update_errors.manga_id AS mangaId,
     update_errors.source_id AS sourceId,
     update_errors.category AS category,
+    update_errors.error_bucket AS errorBucket,
     update_errors.message AS message,
     update_errors.failed_at AS failedAt,
     manga.remote_title AS title,

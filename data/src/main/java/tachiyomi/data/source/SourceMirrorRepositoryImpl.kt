@@ -1,5 +1,6 @@
 package tachiyomi.data.source
 
+import app.cash.sqldelight.db.QueryResult
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.Inject
@@ -19,11 +20,16 @@ class SourceMirrorRepositoryImpl(
 ) : SourceMirrorRepository {
 
     override suspend fun get(key: SourceMirrorKey): String? {
-        return database.source_mirrorQueries.getByKey(
+        val result = database.source_mirrorQueries.getByKey(
             pkgName = key.pkgName,
             sourceName = key.sourceName,
             sourceLang = key.sourceLang,
-        ).executeAsOneOrNull()?.mirror_url
+        ).executeAsOneOrNullQueryResult()
+        return when (result) {
+            is QueryResult.Value<*> -> (result.value as? DataSourceMirror)?.mirror_url
+            is QueryResult.AsyncValue<*> -> result.deferred.await()?.let { (it as? DataSourceMirror)?.mirror_url }
+            QueryResult.Empty -> null
+        }
     }
 
     override suspend fun set(key: SourceMirrorKey, mirrorUrl: String?) {

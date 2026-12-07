@@ -3,6 +3,7 @@ package mihon.feature.activity
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dev.icerock.moko.resources.StringResource
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesIntoMap
 import dev.zacsweers.metro.Inject
@@ -22,9 +23,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
 import tachiyomi.core.common.util.lang.SubscriberGate
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.updates.model.UpdateErrorBucket
 import tachiyomi.domain.updates.model.UpdateErrorCategory
 import tachiyomi.domain.updates.model.UpdateErrorWithManga
+import tachiyomi.domain.updates.model.toLegacyBucket
 import tachiyomi.domain.updates.repository.UpdateErrorsRepository
+import tachiyomi.i18n.MR
 import kotlin.time.Duration.Companion.seconds
 
 @Inject
@@ -60,7 +64,7 @@ class UpdateErrorsViewModel(
             isLoading = items == null,
             count = total,
             filter = currentFilter,
-            rows = items.orEmpty().filter { currentFilter.matches(it.error.category) },
+            rows = items.orEmpty().filter { currentFilter.matches(it.error.errorBucket ?: it.error.category.toLegacyBucket()) },
         )
     }
         .flowOn(Dispatchers.Default)
@@ -112,20 +116,20 @@ class UpdateErrorsViewModel(
         val rows: List<Row> = listOf(),
     )
 
-    enum class ErrorFilter {
-        ALL,
-        CLOUDFLARE,
-        SOURCE,
-        NETWORK,
-        OTHER,
+    enum class ErrorFilter(val titleRes: StringResource) {
+        ALL(MR.strings.update_errors_filter_all),
+        CLOUDFLARE(MR.strings.update_errors_filter_cloudflare),
+        SOURCE(MR.strings.update_errors_filter_source),
+        NETWORK(MR.strings.update_errors_filter_network),
+        OTHER(MR.strings.update_errors_filter_other),
         ;
 
-        fun matches(category: UpdateErrorCategory): Boolean = when (this) {
+        fun matches(bucket: UpdateErrorBucket): Boolean = when (this) {
             ALL -> true
-            CLOUDFLARE -> category == UpdateErrorCategory.CLOUDFLARE
-            SOURCE -> category == UpdateErrorCategory.SOURCE_UNAVAILABLE || category == UpdateErrorCategory.SOURCE_ERROR
-            NETWORK -> category == UpdateErrorCategory.NETWORK || category == UpdateErrorCategory.RATE_LIMIT
-            OTHER -> category == UpdateErrorCategory.APP_STORAGE || category == UpdateErrorCategory.OTHER
+            CLOUDFLARE -> bucket == UpdateErrorBucket.CLOUDFLARE_VERIFICATION_REQUIRED || bucket == UpdateErrorBucket.CLOUDFLARE_VERIFICATION_FAILED
+            SOURCE -> bucket == UpdateErrorBucket.SOURCE_UNAVAILABLE || bucket == UpdateErrorBucket.HTTP_CLIENT_ERROR || bucket == UpdateErrorBucket.HTTP_SERVER_ERROR || bucket == UpdateErrorBucket.RATE_LIMITED || bucket == UpdateErrorBucket.PARSE_ERROR
+            NETWORK -> bucket == UpdateErrorBucket.NETWORK_ERROR
+            OTHER -> bucket == UpdateErrorBucket.EMPTY_RESULT || bucket == UpdateErrorBucket.UNKNOWN
         }
     }
 

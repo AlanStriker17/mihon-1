@@ -1,6 +1,7 @@
 package tachiyomi.domain.updates.repository
 
 import kotlinx.coroutines.flow.Flow
+import tachiyomi.domain.updates.model.UpdateErrorBucket
 import tachiyomi.domain.updates.model.UpdateErrorCategory
 import tachiyomi.domain.updates.model.UpdateErrorWithManga
 import kotlin.time.Instant
@@ -25,5 +26,6 @@ interface UpdateErrorsRepository {
         category: UpdateErrorCategory,
         message: String,
         failedAt: Instant,
+        bucket: UpdateErrorBucket? = null,
     )
 }

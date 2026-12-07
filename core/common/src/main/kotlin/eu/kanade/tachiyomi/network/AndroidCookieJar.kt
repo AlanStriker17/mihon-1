@@ -4,6 +4,7 @@ import android.webkit.CookieManager
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import java.util.concurrent.TimeUnit
 
 class AndroidCookieJar : CookieJar {
 
@@ -27,6 +28,15 @@ class AndroidCookieJar : CookieJar {
         } else {
             emptyList()
         }
+    }
+
+    fun getCookieValue(url: HttpUrl, name: String): String? {
+        return get(url).firstOrNull { it.name == name }?.value
+    }
+
+    fun isCookieFresh(url: HttpUrl, name: String, maxAge: Long = TimeUnit.DAYS.toMillis(30)): Boolean {
+        val cookie = get(url).firstOrNull { it.name == name }
+        return cookie?.expiresAt?.let { it > System.currentTimeMillis() + maxAge } ?: false
     }
 
     fun remove(url: HttpUrl, cookieNames: List<String>? = null, maxAge: Int = -1): Int {

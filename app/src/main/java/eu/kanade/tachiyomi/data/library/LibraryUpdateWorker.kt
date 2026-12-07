@@ -22,14 +22,19 @@ import androidx.work.workDataOf
 import dev.zacsweers.metro.Inject
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.data.notification.Notifications
+import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.network.VerificationGate
+import eu.kanade.tachiyomi.network.VerificationRequiredException
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.source.model.UpdateStrategy
+import eu.kanade.tachiyomi.source.online.HttpSource
 import eu.kanade.tachiyomi.util.storage.getUriCompat
 import eu.kanade.tachiyomi.util.system.createFileInCacheDir
 import eu.kanade.tachiyomi.util.system.isConnectedToWifi
 import eu.kanade.tachiyomi.util.system.isRunning
 import eu.kanade.tachiyomi.util.system.setForegroundSafely
 import eu.kanade.tachiyomi.util.system.workManager
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -37,8 +42,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -69,18 +72,21 @@ import tachiyomi.domain.manga.interactor.GetManga
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.domain.source.model.SourceNotInstalledException
 import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.domain.updates.model.UpdateErrorBucket
 import tachiyomi.domain.updates.model.UpdateErrorCategory
+import tachiyomi.domain.updates.model.toLegacyCategory
 import tachiyomi.domain.updates.repository.UpdateErrorsRepository
 import tachiyomi.i18n.MR
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
-import kotlin.concurrent.atomics.AtomicBoolean
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.atomics.AtomicInt
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.incrementAndFetch
 import kotlin.time.Clock
 import kotlin.time.Instant
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 @OptIn(ExperimentalAtomicApi::class)
 class LibraryUpdateWorker(private val context: Context, workerParams: WorkerParameters) :
@@ -89,6 +95,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     private val graph: AppGraph = context.metroGraph()
 
     @Inject private lateinit var sourceManager: SourceManager
+
+    @Inject private lateinit var networkHelper: NetworkHelper
 
     @Inject private lateinit var libraryPreferences: LibraryPreferences
 
@@ -109,6 +117,14 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     @Inject private lateinit var updateErrorsRepository: UpdateErrorsRepository
 
     private var mangaToUpdate: List<LibraryManga> = mutableListOf()
+
+    /** Global pause signal: all update coroutines await it while a Cloudflare popup is open. */
+    private var pauseDeferred: CompletableDeferred<Unit>? = null
+
+    private val pauseLock = Any()
+
+    /** Set when verification fails/dismisses/times out; stops further update processing. */
+    private val stopUpdates = AtomicBoolean(false)
 
     override suspend fun doWork(): Result {
         graph.inject(this)
@@ -254,7 +270,8 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
      */
     private suspend fun updateChapterList() {
         updateErrorsRepository.clear()
-        val semaphore = Semaphore(5)
+        pauseDeferred = null
+        stopUpdates.set(false)
         val progressCount = AtomicInt(0)
         val currentlyUpdatingManga = CopyOnWriteArrayList<Manga>()
         val newUpdates = CopyOnWriteArrayList<Pair<Manga, Array<Chapter>>>()
@@ -268,44 +285,47 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                 .sortedByDescending { it.size }
                 .map { mangaInSource ->
                     async {
-                        semaphore.withPermit {
-                            mangaInSource.forEach { libraryManga ->
-                                val manga = libraryManga.manga
-                                ensureActive()
+                        mangaInSource.forEach { libraryManga ->
+                            val manga = libraryManga.manga
+                            ensureActive()
 
-                                // Don't continue to update if manga is not in library
-                                if (getManga.await(manga.id)?.favorite != true) {
-                                    return@forEach
-                                }
+                            // Don't continue to update if manga is not in library
+                            if (getManga.await(manga.id)?.favorite != true) {
+                                return@forEach
+                            }
 
-                                withUpdateNotification(
-                                    currentlyUpdatingManga,
-                                    progressCount,
-                                    manga,
-                                ) {
-                                    try {
-                                        val newChapters = updateManga(manga, fetchWindow)
-                                            .sortedByDescending { it.sourceOrder }
+                            if (stopUpdates.get()) {
+                                return@forEach
+                            }
 
-                                        // Update succeeded — delete any prior error for this manga
-                                        updateErrorsRepository.deleteByMangaId(manga.id)
+                            withUpdateNotification(
+                                currentlyUpdatingManga,
+                                progressCount,
+                                manga,
+                            ) {
+                                try {
+                                    val newChapters = updateManga(manga, fetchWindow)
+                                        .sortedByDescending { it.sourceOrder }
 
-                                        if (newChapters.isNotEmpty()) {
-                                            val chaptersToDownload = filterChaptersForDownload.await(manga, newChapters)
+                                    // Update succeeded — delete any prior error for this manga
+                                    updateErrorsRepository.deleteByMangaId(manga.id)
 
-                                            if (chaptersToDownload.isNotEmpty()) {
-                                                downloadChapters(manga, chaptersToDownload)
-                                                hasDownloads.store(true)
-                                            }
+                                    if (newChapters.isNotEmpty()) {
+                                        val chaptersToDownload = filterChaptersForDownload.await(manga, newChapters)
 
-                                            // Sources update concurrently, and getAndSet is a separate read and write
-                                            synchronized(libraryPreferences.newUpdatesCount) {
-                                                libraryPreferences.newUpdatesCount.getAndSet { it + newChapters.size }
-                                            }
-
-                                            // Convert to the manga that contains new chapters
-                                            newUpdates.add(manga to newChapters.toTypedArray())
+                                        if (chaptersToDownload.isNotEmpty()) {
+                                            downloadChapters(manga, chaptersToDownload)
+                                            hasDownloads.set(true)
                                         }
+
+                                        // Sources update concurrently, and getAndSet is a separate read and write
+                                        synchronized(libraryPreferences.newUpdatesCount) {
+                                            libraryPreferences.newUpdatesCount.getAndSet { it + newChapters.size }
+                                        }
+
+                                        // Convert to the manga that contains new chapters
+                                        newUpdates.add(manga to newChapters.toTypedArray())
+                                    }
                                     } catch (e: Throwable) {
                                         val errorMessage = when (e) {
                                             is NoChaptersException -> context.stringResource(
@@ -317,16 +337,17 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
                                             )
                                             else -> e.message
                                         }
+                                        val bucket = classifyError(e)
                                         failedUpdates.add(manga to errorMessage)
                                         updateErrorsRepository.insert(
                                             mangaId = manga.id,
                                             sourceId = manga.source,
-                                            category = classifyError(e),
+                                            category = bucket.toLegacyCategory(),
+                                            bucket = bucket,
                                             message = e.message ?: e::class.simpleName ?: "Unknown error",
                                             failedAt = Clock.System.now(),
                                         )
                                     }
-                                }
                             }
                         }
                     }
@@ -338,7 +359,7 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
 
         if (newUpdates.isNotEmpty()) {
             notifier.showUpdateNotifications(newUpdates)
-            if (hasDownloads.load()) {
+            if (hasDownloads.get()) {
                 downloadManager.startDownloads()
             }
         }
@@ -367,6 +388,54 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
     private suspend fun updateManga(manga: Manga, fetchWindow: ClosedRange<Instant>): List<Chapter> {
         val source = sourceManager.getOrStub(manga.source)
 
+        // Global Cloudflare update-queue pause-and-resume.
+        // While a verification popup is open for any host, no coroutine advances to its manga.
+        if (source is HttpSource) {
+            val host = source.baseUrl.toHttpUrlOrNull()?.host
+            if (host != null) {
+                while (networkHelper.verificationGate.isHostChallengedOrVerifying(host) && !stopUpdates.get()) {
+                    var isOwner = false
+                    synchronized(pauseLock) {
+                        if (pauseDeferred == null) {
+                            pauseDeferred = CompletableDeferred()
+                            isOwner = true
+                        }
+                    }
+
+                    if (isOwner) {
+                        val result: VerificationGate.VerificationResult
+                        try {
+                            result = networkHelper.verificationGate.awaitActiveVerification(host)
+                        } finally {
+                            synchronized(pauseLock) {
+                                pauseDeferred?.complete(Unit)
+                                pauseDeferred = null
+                            }
+                        }
+                        when (result) {
+                            is VerificationGate.VerificationResult.Success -> {
+                                // Queue resumes; proceed with update below
+                            }
+                            else -> {
+                                // Verification failed/dismissed/timed out — stop the run cleanly
+                                stopUpdates.set(true)
+                                return emptyList()
+                            }
+                        }
+                    } else {
+                        // Another coroutine is handling verification; await the global pause
+                        pauseDeferred?.await()
+                        // Loop re-checks whether this host is still challenged
+                    }
+                }
+                if (stopUpdates.get()) return emptyList()
+            }
+        }
+
+        // Final pause check before the network call (covers non-challenged hosts too)
+        pauseDeferred?.await()
+        if (stopUpdates.get()) return emptyList()
+
         val update = updateMangaFromRemote(
             source = source,
             manga = manga,
@@ -379,21 +448,31 @@ class LibraryUpdateWorker(private val context: Context, workerParams: WorkerPara
         return if (update.manga.favorite) update.newChapters else emptyList()
     }
 
-    private fun classifyError(e: Throwable): UpdateErrorCategory = when {
-        e is SourceNotInstalledException -> UpdateErrorCategory.SOURCE_UNAVAILABLE
-        e is NoChaptersException -> UpdateErrorCategory.SOURCE_ERROR
-        e is OutOfMemoryError -> UpdateErrorCategory.APP_STORAGE
+    private fun classifyError(e: Throwable): UpdateErrorBucket = when {
+        e is SourceNotInstalledException -> UpdateErrorBucket.SOURCE_UNAVAILABLE
+        e is NoChaptersException -> UpdateErrorBucket.UNKNOWN
+        e is OutOfMemoryError -> UpdateErrorBucket.UNKNOWN
+        e is VerificationRequiredException -> {
+            val host = e.host
+            if (host != null && networkHelper.verificationGate.isHostChallengedOrVerifying(host)) {
+                UpdateErrorBucket.CLOUDFLARE_VERIFICATION_REQUIRED
+            } else {
+                UpdateErrorBucket.CLOUDFLARE_VERIFICATION_FAILED
+            }
+        }
         else -> {
             val message = (e.message ?: e::class.simpleName ?: "").lowercase()
             when {
+                message.contains("429") || message.contains("rate limit") ->
+                    UpdateErrorBucket.RATE_LIMITED
+                message.contains("404") || message.contains("410") ->
+                    UpdateErrorBucket.SOURCE_UNAVAILABLE
                 message.contains("cloudflare") || message.contains("challenge") || message.contains("captcha") ->
-                    UpdateErrorCategory.CLOUDFLARE
-                message.contains("rate limit") || message.contains("429") ->
-                    UpdateErrorCategory.RATE_LIMIT
+                    UpdateErrorBucket.CLOUDFLARE_VERIFICATION_FAILED
                 e is java.net.UnknownHostException || e is java.net.ConnectException ||
                     e is java.net.SocketTimeoutException || e is java.io.IOException ->
-                    UpdateErrorCategory.NETWORK
-                else -> UpdateErrorCategory.OTHER
+                    UpdateErrorBucket.NETWORK_ERROR
+                else -> UpdateErrorBucket.UNKNOWN
             }
         }
     }
