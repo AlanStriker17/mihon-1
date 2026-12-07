@@ -1,10 +1,12 @@
 package tachiyomi.domain.source.interactor
 
+import dev.zacsweers.metro.Inject
 import tachiyomi.domain.source.model.MirrorOption
 import tachiyomi.domain.source.model.MirrorState
 import tachiyomi.domain.source.model.SourceMirrorKey
 import tachiyomi.domain.source.repository.SourceMirrorRepository
 
+@Inject
 class GetSourceMirrors(
     private val sourceMirrorRepository: SourceMirrorRepository,
 ) {
