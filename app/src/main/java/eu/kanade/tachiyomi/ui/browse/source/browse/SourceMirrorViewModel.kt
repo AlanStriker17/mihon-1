@@ -36,9 +36,10 @@ class SourceMirrorViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            extensionData = extensionManager.getSourceMirrorInfo(sourceId)
-            if (extensionData != null) {
-                val mirrorState = getSourceMirrors.execute(sourceId, extensionData)
+            val data = extensionManager.getSourceMirrorInfo(sourceId)
+            extensionData = data
+            if (data != null) {
+                val mirrorState = getSourceMirrors.execute(sourceId, data)
                 _state.value = mirrorState
             }
         }
