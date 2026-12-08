@@ -89,6 +89,7 @@ fun ExtensionScreen(
     onUninstallExtension: (Extension.Installed) -> Unit,
     onUpdateExtension: (Extension.Installed) -> Unit,
     onTrustExtension: (Extension.NotLoaded) -> Unit,
+    onTrustAllExtensions: () -> Unit,
     onOpenExtension: (Extension.Loaded) -> Unit,
     onClickUpdateAll: () -> Unit,
     onRefresh: () -> Unit,
@@ -131,6 +132,7 @@ fun ExtensionScreen(
                     onUninstallExtension = onUninstallExtension,
                     onUpdateExtension = onUpdateExtension,
                     onTrustExtension = onTrustExtension,
+                    onTrustAllExtensions = onTrustAllExtensions,
                     onOpenExtension = onOpenExtension,
                     onClickUpdateAll = onClickUpdateAll,
                 )
@@ -150,11 +152,13 @@ private fun ExtensionContent(
     onUninstallExtension: (Extension.Installed) -> Unit,
     onUpdateExtension: (Extension.Installed) -> Unit,
     onTrustExtension: (Extension.NotLoaded) -> Unit,
+    onTrustAllExtensions: () -> Unit,
     onOpenExtension: (Extension.Loaded) -> Unit,
     onClickUpdateAll: () -> Unit,
 ) {
     val context = LocalContext.current
     var notLoadedState by remember { mutableStateOf<Extension.NotLoaded?>(null) }
+    var showTrustAllDialog by remember { mutableStateOf(false) }
     val installGranted = rememberRequestPackageInstallsPermissionState(initialValue = true)
 
     FastScrollLazyColumn(
@@ -168,6 +172,14 @@ private fun ExtensionContent(
                         context.launchRequestPackageInstallsPermission()
                     },
                 )
+            }
+        }
+
+        item(key = "trust-all-extensions") {
+            if (state.items.keys.any { it is ExtensionUiModel.Header.Resource && it.textRes == MR.strings.ext_installed }) {
+                Button(onClick = { showTrustAllDialog = true }) {
+                    Text(text = "Trust all extensions")
+                }
             }
         }
 
@@ -283,6 +295,23 @@ private fun ExtensionContent(
                 onDismissRequest = dismiss,
             )
         }
+    }
+
+    if (showTrustAllDialog) {
+        AlertDialog(
+            onDismissRequest = { showTrustAllDialog = false },
+            title = { Text(text = "Trust all extensions?") },
+            text = { Text(text = "This will trust all currently installed extensions.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onTrustAllExtensions()
+                    showTrustAllDialog = false
+                }) { Text(text = "Trust all") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTrustAllDialog = false }) { Text(text = "Cancel") }
+            },
+        )
     }
 }
 

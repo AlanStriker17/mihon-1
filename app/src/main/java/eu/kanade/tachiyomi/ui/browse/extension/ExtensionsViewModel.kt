@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
@@ -226,6 +227,15 @@ class ExtensionsViewModel(
 
     fun trustExtension(extension: Extension.NotLoaded) {
         extensionManager.trust(extension)
+    }
+
+    fun trustAllExtensions() {
+        viewModelScope.launch {
+            val notLoaded = extensionManager.notLoadedExtensionsFlow.first()
+            notLoaded
+                .filter { it.reason is Extension.NotLoaded.Reason.Untrusted }
+                .forEach { extensionManager.trust(it) }
+        }
     }
 
     @Immutable
