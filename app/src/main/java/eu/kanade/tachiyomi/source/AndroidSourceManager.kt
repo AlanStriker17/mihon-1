@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -56,14 +57,14 @@ class AndroidSourceManager(
                         val mutableMap = ConcurrentHashMap<Long, Source>(
                             mapOf(LocalSource.ID to localSource),
                         )
-                        extensions.forEach { extension ->
-                            extension.sources.forEach {
-                                mutableMap[it.id] = it
-                                registerStubSource(StubSource.from(it))
-                                if (it is HttpSource) {
-                                    val key = SourceMirrorKey(extension.pkgName, it.name, it.lang)
+                        for (extension in extensions) {
+                            for (source in extension.sources) {
+                                mutableMap[source.id] = source
+                                registerStubSource(StubSource.from(source))
+                                if (source is HttpSource) {
+                                    val key = SourceMirrorKey(extension.pkgName, source.name, source.lang)
                                     val mirrorUrl = sourceMirrorRepository.get(key)
-                                    it.overrideBaseUrl = mirrorUrl
+                                    source.overrideBaseUrl = mirrorUrl
                                 }
                             }
                         }

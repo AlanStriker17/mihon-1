@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -124,21 +125,30 @@ fun BrowseSourceScreen(
     val uriHandler = LocalUriHandler.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val customUrlState = remember(mirrorState?.selectedUrl) {
-        mutableStateOf(mirrorState?.selectedUrl ?: "")
+    val customUrlState = rememberSaveable(source.id) {
+        mutableStateOf(mirrorState?.selectedUrl.orEmpty())
     }
 
     val customUrlErrorState = remember { mutableStateOf(false) }
 
-    val isValidCustomUrl = customUrlState.value.isBlank() || customUrlState.value.toHttpUrl()?.scheme in listOf("http", "https")
+    fun isValidHttpUrl(value: String): Boolean {
+        if (value.isBlank()) return true
+        return runCatching {
+            val uri = java.net.URI(value)
+            val scheme = uri.scheme?.lowercase()
+            scheme == "http" || scheme == "https"
+        }.getOrDefault(false)
+    }
+
+    val isValidCustomUrl = isValidHttpUrl(customUrlState.value)
 
     fun saveCustomUrl() {
-        if (isValidCustomUrl) {
-            customUrlErrorState.value = false
-            mirrorViewModel.select(customUrlState.value.takeIf { it.isNotBlank() })
-        } else {
+        if (!isValidHttpUrl(customUrlState.value)) {
             customUrlErrorState.value = true
+            return
         }
+        customUrlErrorState.value = false
+        mirrorViewModel.select(customUrlState.value.takeIf { it.isNotBlank() })
     }
 
     val onHelpClick = { uriHandler.openUri(LocalSource.HELP_URL) }
@@ -286,7 +296,7 @@ fun BrowseSourceScreen(
                         ) {
                             TextButton(
                                 onClick = ::saveCustomUrl,
-                                enabled = customUrlState.value != (mirrorState?.selectedUrl ?: "") && isValidCustomUrl,
+                                enabled = isValidCustomUrl && customUrlState.value != (mirrorState?.selectedUrl ?: ""),
                             ) {
                                 Text(text = stringResource(MR.strings.action_ok))
                             }
