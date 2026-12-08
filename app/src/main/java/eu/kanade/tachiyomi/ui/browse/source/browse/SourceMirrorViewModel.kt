@@ -13,6 +13,10 @@ import eu.kanade.tachiyomi.extension.ExtensionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import tachiyomi.domain.source.interactor.GetSourceMirrors
 import tachiyomi.domain.source.interactor.SetSourceMirror
@@ -36,12 +40,15 @@ class SourceMirrorViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            val data = extensionManager.getSourceMirrorInfo(sourceId)
-            extensionData = data
-            if (data != null) {
-                val mirrorState = getSourceMirrors.execute(sourceId, data)
-                _state.value = mirrorState
-            }
+            extensionManager.loadedExtensionsFlow
+                .map { extensionManager.getSourceMirrorInfo(sourceId) }
+                .filterNotNull()
+                .distinctUntilChanged()
+                .collectLatest { data ->
+                    extensionData = data
+                    val mirrorState = getSourceMirrors.execute(sourceId, data)
+                    _state.value = mirrorState
+                }
         }
     }
 

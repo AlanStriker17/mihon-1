@@ -25,6 +25,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -127,6 +128,18 @@ fun BrowseSourceScreen(
 
     val customUrlState = rememberSaveable(source.id) {
         mutableStateOf(mirrorState?.selectedUrl.orEmpty())
+    }
+
+    var hasLoadedPersistedUrl by rememberSaveable(source.id) {
+        mutableStateOf(false)
+    }
+
+    LaunchedEffect(mirrorState?.selectedUrl) {
+        val persistedUrl = mirrorState?.selectedUrl.orEmpty()
+        if (!hasLoadedPersistedUrl) {
+            customUrlState.value = persistedUrl
+            hasLoadedPersistedUrl = true
+        }
     }
 
     val customUrlErrorState = remember { mutableStateOf(false) }
